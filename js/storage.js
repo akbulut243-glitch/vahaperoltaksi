@@ -3,10 +3,10 @@
    ========================================================================== */
 
 (function (global) {
-  const DB_NAME = "VahapErolTaksiDB_v6_Elazig";
+  const DB_NAME = "VahapErolTaksiDB_v7_Elazig";
   const STORE_NAME = "appStore";
-  const STATE_KEY = "vahaperoltaksi_elazig_v6";
-  const FALLBACK_LS_KEY = "vahaperoltaksi_elazig_ls_v6";
+  const STATE_KEY = "vahaperoltaksi_elazig_v7";
+  const FALLBACK_LS_KEY = "vahaperoltaksi_elazig_ls_v7";
   const AUTH_SALT = "vet_2026_auth_v1:";
 
   function openDB() {
@@ -296,6 +296,22 @@
     return sha256Hex(AUTH_SALT + String(username || "").trim() + ":" + String(password || ""));
   }
 
+  function normalizeWhatsAppTR(phone) {
+    const digits = String(phone || "").replace(/\D/g, "");
+    if (!digits) return "905325552323";
+    if (digits.length === 11 && digits.startsWith("0")) return "90" + digits.slice(1);
+    if (digits.length === 10 && digits.startsWith("5")) return "90" + digits;
+    if (digits.length === 12 && digits.startsWith("90")) return digits;
+    return digits;
+  }
+
+  function whatsappUrl(phone, message) {
+    const num = normalizeWhatsAppTR(phone);
+    const base = "https://wa.me/" + num;
+    if (!message) return base;
+    return base + "?text=" + encodeURIComponent(message);
+  }
+
   global.SariYolUtils = {
     loadState,
     saveState,
@@ -310,6 +326,8 @@
     initials,
     renderStars,
     sha256Hex,
-    hashCredentials
+    hashCredentials,
+    normalizeWhatsAppTR,
+    whatsappUrl
   };
 })(window);
