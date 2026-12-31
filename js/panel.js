@@ -242,7 +242,11 @@
                     <span class="tag-pill ${b.status === "Onaylandı" ? "tag-green" : b.status === "Beklemede" ? "tag-ochre" : ""}">${U.escapeHtml(b.status)}</span>
                   </div>
                   <div class="text-xs muted mt-1">${U.escapeHtml(b.from)} → ${U.escapeHtml(b.to)}</div>
-                  <div class="mono text-xs muted">${U.escapeHtml(b.phone)}</div>
+                  <div class="mono text-xs mt-1">
+                    <a href="tel:+${U.normalizeWhatsAppTR(b.phone)}" style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:5px" title="Müşteriyi doğrudan ara">
+                      ${I.icon("phone", 12)} ${U.escapeHtml(b.phone)}
+                    </a>
+                  </div>
                 </div>
               `).join("")}
             </div>
@@ -493,7 +497,12 @@
               <div class="panel-subtle" style="padding:15px 16px">
                 <div class="flex-between">
                   <div>
-                    <strong>${U.escapeHtml(b.customerName)}</strong> · <span class="mono text-sm">${U.escapeHtml(b.phone)}</span>
+                    <div class="flex-row" style="gap:10px">
+                      <strong>${U.escapeHtml(b.customerName)}</strong>
+                      <a href="tel:+${U.normalizeWhatsAppTR(b.phone)}" class="btn btn-outline btn-sm mono" style="padding:4px 10px;font-size:0.78rem" title="Müşteriyi doğrudan ara">
+                        ${I.icon("phone", 13)} ${U.escapeHtml(b.phone)}
+                      </a>
+                    </div>
                     <div class="text-sm mt-1">${U.escapeHtml(b.from)} → <strong>${U.escapeHtml(b.to)}</strong></div>
                     <div class="text-xs muted mt-1">${U.escapeHtml(b.tripType || "Şehir İçi")} · ${b.passengers || 1} kişi · ${U.escapeHtml(b.dateTime)} ${b.estimatedPrice ? `· <span class="mono">${b.estimatedPrice} ₺</span>` : ""}</div>
                     ${b.notes ? `<div class="text-xs muted mt-1">Not: ${U.escapeHtml(b.notes)}</div>` : ""}
@@ -501,7 +510,7 @@
                   <span class="tag-pill ${b.status === "Onaylandı" ? "tag-green" : b.status === "Beklemede" ? "tag-ochre" : b.status === "İptal Edildi" ? "tag-red" : ""}">${U.escapeHtml(b.status)}</span>
                 </div>
                 <div class="flex-row mt-2">
-                  <button type="button" class="btn btn-success btn-sm" data-bk-status="${b.id}:Onaylandı">Onayla</button>
+                  <button type="button" class="btn btn-success btn-sm" data-bk-status="${b.id}:Onaylandı">${I.icon("whatsapp", 13)} Onayla &amp; WhatsApp Gönder</button>
                   <button type="button" class="btn btn-outline btn-sm" data-bk-status="${b.id}:Tamamlandı">Tamamlandı</button>
                   <button type="button" class="btn btn-danger btn-sm" data-bk-status="${b.id}:İptal Edildi">İptal</button>
                   <button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;color:var(--red)" data-bk-del="${b.id}">Sil</button>
@@ -519,7 +528,12 @@
             ${lostItems.map((l) => `
               <div class="panel-subtle" style="padding:14px 16px">
                 <div class="flex-between">
-                  <strong>${U.escapeHtml(l.reporterName)} <span class="mono text-xs muted">${U.escapeHtml(l.phone)}</span></strong>
+                  <div class="flex-row" style="gap:8px">
+                    <strong>${U.escapeHtml(l.reporterName)}</strong>
+                    <a href="tel:+${U.normalizeWhatsAppTR(l.phone)}" class="mono text-xs" style="color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:4px">
+                      ${I.icon("phone", 12)} ${U.escapeHtml(l.phone)}
+                    </a>
+                  </div>
                   <span class="tag-pill ${l.status === "Teslim Edildi" ? "tag-green" : "tag-ochre"}">${U.escapeHtml(l.status)}</span>
                 </div>
                 <div class="text-sm mt-1">${U.escapeHtml(l.itemDesc)}</div>
@@ -1047,7 +1061,19 @@
       btn.addEventListener("click", async () => {
         const [id, status] = btn.dataset.bkStatus.split(":");
         const bk = app.state.bookings.find((x) => x.id === id);
-        if (bk) { bk.status = status; await app.persist(); app.toast("Durum: " + status, "success"); app.render(); }
+        if (!bk) return;
+        bk.status = status;
+
+        // Onaylanınca tarayıcı popup engeline takılmadan anında müşteriye WhatsApp mesajı aç
+        if (status === "Onaylandı" && bk.phone) {
+          const approvalMsg = "Talebiniz Onaylanmıştır En Kısa Sürede Size Dönüş Yapılacaktır";
+          const waLink = U.whatsappUrl(bk.phone, approvalMsg);
+          window.open(waLink, "_blank", "noopener,noreferrer");
+        }
+
+        await app.persist();
+        app.toast(status === "Onaylandı" ? "Talep onaylandı ve müşteriye WhatsApp mesajı hazırlandı." : "Durum: " + status, "success");
+        app.render();
       });
     });
 
