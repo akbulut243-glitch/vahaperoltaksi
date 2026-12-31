@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Tek Araçlı Kişisel Taksi — Ana Uygulama Yöneticisi, Dinamik Başlık & Yönlendirme
+   Vahap Erol Taksi — Uygulama Yöneticisi, Dinamik Başlık & Modallar
    ========================================================================== */
 
 (function (global) {
   const U = global.SariYolUtils;
   const D = global.SariYolData;
+  const I = global.SariYolIcons;
 
   function formatBrandHtml(name) {
     const clean = String(name || "Vahap Erol Taksi").trim();
@@ -36,8 +37,7 @@
     },
 
     getCurrentUser() {
-      const found = this.state.users.find((u) => u.id === this.state.currentUserId);
-      return found || this.state.users[0];
+      return this.state.users.find((u) => u.id === this.state.currentUserId) || this.state.users[0];
     },
 
     async persist() {
@@ -53,32 +53,26 @@
     navigate(route, panelTab) {
       const normalized = route === "hizmetler" ? "aracim" : (route || "anasayfa");
       this.currentRoute = normalized;
-      if (normalized === "panel" && panelTab) {
-        this.activePanelTab = panelTab;
-      }
+      if (normalized === "panel" && panelTab) this.activePanelTab = panelTab;
       const targetHash = normalized === "panel" && this.activePanelTab
         ? `#panel/${this.activePanelTab}`
         : `#${this.currentRoute}`;
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
-      } else {
-        this.render();
-      }
+      if (window.location.hash !== targetHash) window.location.hash = targetHash;
+      else this.render();
       this.closeMobileMenu();
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
 
     parseHashAndRender() {
-      const raw = (window.location.hash || "#anasayfa").replace(/^#/, "");
-      const parts = raw.split("/");
+      const raw = (window.location.hash || "#anasayfa").replace(/^#/, "").split("?")[0];
+      const parts = raw.split("/").filter(Boolean);
       let route = parts[0] || "anasayfa";
       if (route === "hizmetler") route = "aracim";
-      const validRoutes = ["anasayfa", "aracim", "ucret-hesapla", "yorumlar", "forum", "galeri", "rehber", "iletisim", "panel"];
-      this.currentRoute = validRoutes.includes(route) ? route : "anasayfa";
-      if (this.currentRoute === "panel" && parts[1]) {
-        this.activePanelTab = parts[1];
-      }
+      const valid = ["anasayfa", "aracim", "ucret-hesapla", "yorumlar", "forum", "galeri", "rehber", "iletisim", "panel"];
+      this.currentRoute = valid.includes(route) ? route : "anasayfa";
+      if (this.currentRoute === "panel" && parts[1]) this.activePanelTab = parts[1];
       this.render();
+      window.scrollTo({ top: 0 });
     },
 
     syncChrome() {
@@ -88,78 +82,49 @@
       const user = this.getCurrentUser();
       const unanswered = st.reviews.filter((r) => !r.replies || r.replies.length === 0).length;
 
-      // Dinamik Site Başlığı (Tarayıcı Sekmesi + Header + Footer)
       const brandTitle = s.brandName || "Vahap Erol Taksi";
-      const brandSub = s.brandSubtitle || "7/24 Güvenilir Tek Araç Özel Taksi";
+      const brandSub = s.brandSubtitle || "Beşiktaş • Tek Araç Özel Taksi";
       document.title = `${brandTitle} — ${brandSub}`;
 
-      const hBrand = document.getElementById("header-brand-name");
-      if (hBrand) hBrand.innerHTML = formatBrandHtml(brandTitle);
-      const hSub = document.getElementById("header-brand-sub");
-      if (hSub) hSub.textContent = brandSub;
+      const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-      const fBrand = document.getElementById("footer-brand-name");
-      if (fBrand) fBrand.innerHTML = formatBrandHtml(brandTitle);
-      const fSub = document.getElementById("footer-brand-sub");
-      if (fSub) fSub.textContent = brandSub;
-      const fCopy = document.getElementById("footer-copyright");
-      if (fCopy) fCopy.textContent = `© 2026 ${brandTitle} — Tüm hakları saklıdır.`;
+      setHtml("header-brand-name", formatBrandHtml(brandTitle));
+      setText("header-brand-sub", brandSub);
+      setHtml("footer-brand-name", formatBrandHtml(brandTitle));
+      setText("footer-brand-sub", brandSub);
+      setText("footer-copyright", `© 2026 ${brandTitle}`);
 
-      // Canlı Müsaitlik Durumu (Topbar)
-      const stPill = document.getElementById("topbar-status-pill");
-      const stText = document.getElementById("topbar-status-text");
-      if (stText) stText.textContent = `${v.status} • 7/24 Hizmet`;
-      if (stPill) {
-        stPill.style.color = v.status === "Müsait" ? "#4ade80" : v.status === "Yolcuda" ? "#fbbf24" : "#f87171";
-        const dot = stPill.querySelector(".pulse-dot");
-        if (dot) {
-          dot.style.background = v.status === "Müsait" ? "#22c55e" : v.status === "Yolcuda" ? "#f59e0b" : "#ef4444";
-        }
+      setText("topbar-status-text", v.status);
+      const dot = document.getElementById("topbar-status-dot");
+      if (dot) dot.style.background = global.SariYolPages.statusDotColor(v.status);
+
+      setText("topbar-plate", v.plate || s.plate);
+      const phoneEl = document.getElementById("topbar-phone");
+      if (phoneEl) {
+        const sp = phoneEl.querySelector("span");
+        if (sp) sp.textContent = s.phone;
+        phoneEl.href = "tel:+" + (s.whatsapp || "905325553434");
       }
 
-      // Topbar & Footer bilgileri
-      const elPlate = document.getElementById("topbar-plate");
-      if (elPlate) elPlate.innerHTML = `Plaka: <strong>${U.escapeHtml(v.plate || s.plate)}</strong>`;
-      const elStation = document.getElementById("topbar-station");
-      if (elStation) elStation.textContent = s.station;
-      const elPhone = document.getElementById("topbar-phone");
-      if (elPhone) {
-        const span = elPhone.querySelector("span");
-        if (span) span.textContent = s.phone;
-        elPhone.href = "tel:+" + (s.whatsapp || "905325553434");
-      }
+      setText("footer-phone", s.phone);
+      const fpl = document.getElementById("footer-phone-link");
+      if (fpl) fpl.href = "tel:+" + (s.whatsapp || "905325553434");
+      setText("footer-email", s.email);
+      setText("footer-plate", v.plate || s.plate);
+      setText("footer-station-name", s.station);
+      setText("footer-address", s.address);
 
-      const fPhone = document.getElementById("footer-phone");
-      if (fPhone) fPhone.textContent = s.phone;
-      const fEmail = document.getElementById("footer-email");
-      if (fEmail) fEmail.textContent = s.email;
-      const fPlate = document.getElementById("footer-plate");
-      if (fPlate) fPlate.textContent = v.plate || s.plate;
-      const fAddr = document.getElementById("footer-address");
-      if (fAddr) fAddr.textContent = s.address;
+      setText("nav-reviews-count", st.reviews.length);
+      setText("nav-forum-count", st.forumTopics.length);
 
-      // Nav sayaçları
-      const rc = document.getElementById("nav-reviews-count");
-      if (rc) rc.textContent = st.reviews.length;
-      const fc = document.getElementById("nav-forum-count");
-      if (fc) fc.textContent = st.forumTopics.length;
+      setText("header-user-name", user.name);
+      const hAv = document.getElementById("header-user-avatar");
+      if (hAv) { hAv.src = user.avatar || "assets/images/driver-avatar.jpg"; hAv.alt = user.name; }
 
-      // Header kullanıcı bilgisi
-      const hName = document.getElementById("header-user-name");
-      if (hName) hName.textContent = user.name;
-      const hAvatar = document.getElementById("header-user-avatar");
-      if (hAvatar) {
-        hAvatar.src = user.avatar || "assets/images/driver-avatar.jpg";
-        hAvatar.alt = user.name;
-      }
+      const badge = document.getElementById("header-pending-badge");
+      if (badge) { badge.textContent = String(unanswered); badge.hidden = unanswered === 0; }
 
-      const pendingBadge = document.getElementById("header-pending-badge");
-      if (pendingBadge) {
-        pendingBadge.textContent = String(unanswered);
-        pendingBadge.hidden = unanswered === 0;
-      }
-
-      // Aktif menü sınıfı
       document.querySelectorAll("[data-route]").forEach((el) => {
         if (el.classList.contains("nav-link") || el.classList.contains("mobile-nav-link") || el.id === "header-panel-btn") {
           el.classList.toggle("active", el.dataset.route === this.currentRoute);
@@ -171,51 +136,41 @@
       const main = document.getElementById("app-main");
       if (!main) return;
 
-      let html = "";
       switch (this.currentRoute) {
         case "aracim":
-          html = global.SariYolPages.renderServices(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderServices(this);
           global.SariYolPages.bindServices(this);
           break;
         case "ucret-hesapla":
-          html = global.SariYolPages.renderCalculator(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderCalculator(this);
           global.SariYolPages.bindCalculator(this);
           break;
         case "yorumlar":
-          html = global.SariYolReviews.renderReviews(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolReviews.renderReviews(this);
           global.SariYolReviews.bindReviews(this);
           break;
         case "forum":
-          html = global.SariYolForum.renderForum(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolForum.renderForum(this);
           global.SariYolForum.bindForum(this);
           break;
         case "galeri":
-          html = global.SariYolPages.renderGallery(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderGallery(this);
           global.SariYolPages.bindGallery(this);
           break;
         case "rehber":
-          html = global.SariYolPages.renderGuide(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderGuide(this);
           global.SariYolPages.bindGuide(this);
           break;
         case "iletisim":
-          html = global.SariYolPages.renderContact(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderContact(this);
           global.SariYolPages.bindContact(this);
           break;
         case "panel":
-          html = global.SariYolPanel.renderPanel(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPanel.renderPanel(this);
           global.SariYolPanel.bindPanel(this);
           break;
         default:
-          html = global.SariYolPages.renderHome(this);
-          main.innerHTML = html;
+          main.innerHTML = global.SariYolPages.renderHome(this);
           global.SariYolPages.bindHome(this);
           break;
       }
@@ -229,35 +184,14 @@
       document.addEventListener("click", (e) => {
         const lbEl = e.target.closest("[data-lightbox-src]");
         if (lbEl) {
-          this.openLightbox(
-            lbEl.dataset.lightboxSrc,
-            lbEl.dataset.lightboxTitle || "",
-            lbEl.dataset.lightboxDesc || "",
-            lbEl.dataset.lightboxMeta || ""
-          );
+          this.openLightbox(lbEl.dataset.lightboxSrc, lbEl.dataset.lightboxTitle, lbEl.dataset.lightboxDesc, lbEl.dataset.lightboxMeta);
           return;
         }
-
         const closeBtn = e.target.closest("[data-close-modal]");
-        if (closeBtn) {
-          this.closeModal(closeBtn.dataset.closeModal);
-          return;
-        }
-
-        if (e.target.classList.contains("modal-backdrop")) {
-          e.target.hidden = true;
-          return;
-        }
-
-        if (e.target.closest("[data-action='open-quick-booking']")) {
-          this.openQuickBookingModal({});
-          return;
-        }
-
-        if (e.target.closest("[data-action='open-auth']") || e.target.closest("#header-auth-btn")) {
-          this.openAuthModal();
-          return;
-        }
+        if (closeBtn) { this.closeModal(closeBtn.dataset.closeModal); return; }
+        if (e.target.classList.contains("modal-backdrop")) { e.target.hidden = true; return; }
+        if (e.target.closest("[data-action='open-quick-booking']")) { this.openQuickBookingModal({}); return; }
+        if (e.target.closest("[data-action='open-auth']") || e.target.closest("#header-auth-btn")) { this.openAuthModal(); return; }
 
         const routeEl = e.target.closest("[data-route]");
         if (routeEl) {
@@ -270,9 +204,7 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          ["auth-modal", "booking-modal", "lightbox-modal"].forEach((id) => this.closeModal(id));
-        }
+        if (e.key === "Escape") ["auth-modal", "booking-modal", "lightbox-modal"].forEach((id) => this.closeModal(id));
       });
 
       const themeBtn = document.getElementById("theme-toggle-btn");
@@ -286,26 +218,19 @@
       const mobileBtn = document.getElementById("mobile-menu-btn");
       if (mobileBtn) {
         mobileBtn.addEventListener("click", () => {
-          const drawer = document.getElementById("mobile-drawer");
-          if (drawer) drawer.hidden = !drawer.hidden;
+          const d = document.getElementById("mobile-drawer");
+          if (d) d.hidden = !d.hidden;
         });
       }
     },
 
     closeMobileMenu() {
-      const drawer = document.getElementById("mobile-drawer");
-      if (drawer) drawer.hidden = true;
+      const d = document.getElementById("mobile-drawer");
+      if (d) d.hidden = true;
     },
 
-    openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.hidden = false;
-    },
-
-    closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.hidden = true;
-    },
+    openModal(id) { const el = document.getElementById(id); if (el) el.hidden = false; },
+    closeModal(id) { const el = document.getElementById(id); if (el) el.hidden = true; },
 
     openLightbox(src, title, desc, meta) {
       document.getElementById("lightbox-img").src = src;
@@ -321,22 +246,22 @@
 
       body.innerHTML = `
         <div class="mb-2">
-          <strong class="text-sm">Hızlı Hesap Geçişi (Tek Tıkla Rol Değiştir)</strong>
-          <div class="form-grid mt-1" style="gap:8px">
+          <div class="text-xs muted" style="font-weight:600;margin-bottom:8px">MEVCUT HESAPLAR</div>
+          <div class="form-stack" style="gap:8px">
             ${this.state.users.map((u) => `
-              <div class="card flex-between" style="padding:12px 14px;${u.id === current.id ? "border-color:var(--amber);background:var(--amber-soft)" : ""}">
+              <div class="panel flex-between" style="padding:11px 14px;${u.id === current.id ? "border-color:var(--ink)" : ""}">
                 <div class="author-row">
                   ${u.avatar
-                    ? `<img src="${U.escapeHtml(u.avatar)}" alt="" class="avatar-circle" style="width:38px;height:38px" />`
-                    : `<div class="avatar-circle" style="width:38px;height:38px;font-size:0.85rem">${U.initials(u.name)}</div>`}
+                    ? `<img src="${U.escapeHtml(u.avatar)}" alt="" class="monogram" style="width:36px;height:36px" />`
+                    : `<div class="monogram" style="width:36px;height:36px">${U.initials(u.name)}</div>`}
                   <div>
                     <strong class="text-sm">${U.escapeHtml(u.name)}</strong>
-                    <div class="text-xs text-muted">${U.escapeHtml(u.roleLabel)} ${u.plate ? "• " + U.escapeHtml(u.plate) : ""}</div>
+                    <div class="text-xs muted">${U.escapeHtml(u.roleLabel)}</div>
                   </div>
                 </div>
                 ${u.id === current.id
-                  ? `<span class="badge badge-success">Aktif</span>`
-                  : `<button type="button" class="btn btn-primary btn-sm" data-switch-user="${u.id}">Geçiş Yap</button>`}
+                  ? `<span class="tag-pill tag-green">Aktif</span>`
+                  : `<button type="button" class="btn btn-ink btn-sm" data-switch-user="${u.id}">Seç</button>`}
               </div>
             `).join("")}
           </div>
@@ -345,18 +270,18 @@
         <div class="divider"></div>
 
         <div>
-          <strong class="text-sm">Yeni Hesap Oluştur (Kayıt Ol)</strong>
-          <form id="register-user-form" class="form-grid mt-1" style="gap:12px">
+          <div class="text-xs muted" style="font-weight:600;margin-bottom:8px">YENİ HESAP OLUŞTUR</div>
+          <form id="register-user-form" class="form-stack" style="gap:12px">
             <div class="form-row-2">
               <div class="field">
                 <label for="reg-name">Ad Soyad</label>
-                <input id="reg-name" class="input" required placeholder="Örn: Mehmet Kaya" />
+                <input id="reg-name" class="input" required placeholder="Adınız Soyadınız" />
               </div>
               <div class="field">
                 <label for="reg-role">Hesap Türü</label>
                 <select id="reg-role" class="select">
-                  <option value="member">👤 Yolcu / Üye</option>
-                  <option value="admin">🚖 Taksici / Site Sahibi</option>
+                  <option value="member">Yolcu / Üye</option>
+                  <option value="admin">Şoför / Yönetici</option>
                 </select>
               </div>
             </div>
@@ -364,7 +289,7 @@
               <label for="reg-phone">Telefon</label>
               <input id="reg-phone" class="input" placeholder="05XX XXX XX XX" />
             </div>
-            <button type="submit" class="btn btn-dark btn-block">Yeni Hesabı Oluştur ve Giriş Yap</button>
+            <button type="submit" class="btn btn-primary btn-block">Oluştur ve Giriş Yap</button>
           </form>
         </div>
       `;
@@ -374,7 +299,7 @@
           this.state.currentUserId = btn.dataset.switchUser;
           await this.persist();
           this.closeModal("auth-modal");
-          this.toast("Aktif hesap değiştirildi: " + this.getCurrentUser().name, "success");
+          this.toast("Aktif hesap: " + this.getCurrentUser().name, "success");
           this.render();
         });
       });
@@ -384,14 +309,13 @@
         regForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           const role = document.getElementById("reg-role").value;
-          const roleLabel = role === "admin" ? "Taksici / Site Sahibi" : "Onaylı Yolcu";
           const newUser = {
             id: U.uid("u"),
             name: document.getElementById("reg-name").value.trim(),
             email: "",
             phone: document.getElementById("reg-phone").value.trim(),
             role,
-            roleLabel,
+            roleLabel: role === "admin" ? "Şoför / Site Sahibi" : "Kayıtlı Yolcu",
             plate: role === "admin" ? this.state.vehicle.plate : "",
             vehicle: role === "admin" ? this.state.vehicle.name : "",
             avatar: "",
@@ -402,7 +326,7 @@
           this.state.currentUserId = newUser.id;
           await this.persist();
           this.closeModal("auth-modal");
-          this.toast("Hoş geldiniz " + newUser.name + "! Hesabınız oluşturuldu.", "success");
+          this.toast("Hesap oluşturuldu: " + newUser.name, "success");
           this.render();
         });
       }
@@ -415,28 +339,17 @@
       const v = this.state.vehicle;
       const body = document.getElementById("booking-modal-body");
       body.innerHTML = `
-        <div class="card mb-2" style="padding:10px 14px;background:var(--amber-soft);border-color:var(--amber-border);font-size:0.84rem">
-          🚖 Araç: <strong>${U.escapeHtml(v.name)}</strong> (<span class="fleet-plate">${U.escapeHtml(v.plate)}</span>) • Durum: <strong>${U.escapeHtml(v.status)}</strong>
+        <div class="panel-subtle flex-between mb-2" style="padding:10px 14px">
+          <span class="text-sm"><strong>${U.escapeHtml(v.name)}</strong></span>
+          ${I.trPlate(v.plate, true)}
         </div>
-        <form id="modal-booking-form" class="form-grid">
+        <form id="modal-booking-form" class="form-stack">
           <div class="form-row-2">
-            <div class="field">
-              <label for="mb-name">Ad Soyad</label>
-              <input id="mb-name" class="input" required placeholder="Adınız Soyadınız" />
-            </div>
-            <div class="field">
-              <label for="mb-phone">Telefon</label>
-              <input id="mb-phone" class="input" required placeholder="05XX XXX XX XX" />
-            </div>
+            <div class="field"><label for="mb-name">Ad Soyad</label><input id="mb-name" class="input" required placeholder="Adınız Soyadınız" /></div>
+            <div class="field"><label for="mb-phone">Telefon</label><input id="mb-phone" class="input" required placeholder="05XX XXX XX XX" /></div>
           </div>
-          <div class="field">
-            <label for="mb-from">Alınacak Adres</label>
-            <input id="mb-from" class="input" required value="${U.escapeHtml(p.from || "")}" placeholder="Semt, cadde, bina..." />
-          </div>
-          <div class="field">
-            <label for="mb-to">Gidilecek Adres</label>
-            <input id="mb-to" class="input" required value="${U.escapeHtml(p.to || "")}" placeholder="Hedef konum..." />
-          </div>
+          <div class="field"><label for="mb-from">Alınacak Adres</label><input id="mb-from" class="input" required value="${U.escapeHtml(p.from || "")}" placeholder="Semt, cadde, bina" /></div>
+          <div class="field"><label for="mb-to">Gidilecek Adres</label><input id="mb-to" class="input" required value="${U.escapeHtml(p.to || "")}" placeholder="Hedef adres" /></div>
           <div class="form-row-2">
             <div class="field">
               <label for="mb-triptype">Yolculuk Türü</label>
@@ -447,22 +360,15 @@
                 <option>Gece Yolculuğu</option>
               </select>
             </div>
-            <div class="field">
-              <label for="mb-pax">Yolcu Sayısı (Maks ${v.passengers})</label>
-              <input id="mb-pax" type="number" min="1" max="${v.passengers}" value="1" class="input" />
-            </div>
+            <div class="field"><label for="mb-pax">Yolcu (Maks ${v.passengers})</label><input id="mb-pax" type="number" min="1" max="${v.passengers}" value="1" class="input" /></div>
           </div>
-          ${p.estimatedPrice ? `<div class="badge badge-amber" style="width:fit-content">Hesaplanan Tahmini Ücret: ${p.estimatedPrice} ₺</div>` : ""}
-          <div class="field">
-            <label for="mb-notes">Not (İsteğe Bağlı)</label>
-            <input id="mb-notes" class="input" placeholder="Valiz, çocuk koltuğu, POS cihazı vb." />
-          </div>
-          <button type="submit" class="btn btn-primary btn-lg btn-block">🚖 Taksi Talebini Onayla</button>
+          ${p.estimatedPrice ? `<div class="tag-pill tag-ochre mono" style="width:fit-content">Tahmini tutar: ${p.estimatedPrice} ₺</div>` : ""}
+          <div class="field"><label for="mb-notes">Not (isteğe bağlı)</label><input id="mb-notes" class="input" placeholder="Valiz, çocuk koltuğu, uçuş kodu..." /></div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">${I.icon("car", 15)} Talebi Gönder</button>
         </form>
       `;
 
-      const form = document.getElementById("modal-booking-form");
-      form.addEventListener("submit", async (e) => {
+      document.getElementById("modal-booking-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         this.state.bookings.unshift({
           id: U.uid("bk"),
@@ -480,7 +386,7 @@
         });
         await this.persist();
         this.closeModal("booking-modal");
-        this.toast("Taksi çağrınız alındı! Panelden yönetebilirsiniz.", "success");
+        this.toast("Rezervasyon talebiniz iletildi.", "success");
         if (this.currentRoute === "panel") this.render();
       });
 
@@ -496,10 +402,10 @@
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
-        el.style.transform = "translateX(20px)";
-        el.style.transition = "0.25s ease";
-        setTimeout(() => el.remove(), 260);
-      }, 3600);
+        el.style.transform = "translateX(16px)";
+        el.style.transition = "0.22s ease";
+        setTimeout(() => el.remove(), 240);
+      }, 3400);
     }
   };
 
