@@ -151,13 +151,14 @@
                 <div class="form-row-2">
                   <div class="field">
                     <label for="rev-route">Güzergah</label>
-                    <input id="rev-route" class="input" placeholder="Beşiktaş – İGA" />
+                    <input id="rev-route" class="input" placeholder="Gazi Cd. – EZS" />
                   </div>
                   <div class="field">
                     <label for="rev-triptype">Yolculuk Türü</label>
                     <select id="rev-triptype" class="select">
                       <option>Şehir İçi</option>
                       <option>Havalimanı Transfer</option>
+                      <option>Harput / Gezi</option>
                       <option>Şehirler Arası</option>
                       <option>Gece Yolculuğu</option>
                     </select>
