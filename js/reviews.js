@@ -61,7 +61,7 @@
           </div>
           <div class="flex-row">
             <a href="#yorum-yaz-alani" class="btn btn-ink" id="scroll-to-review-form">${I.icon("edit", 15)} Yorum Yaz</a>
-            <a href="#panel/yorumlar" class="btn btn-outline" data-route="panel" data-panel-tab="yorumlar">Panel Yanıt Kutusu (${unansweredCount})</a>
+            ${isStaff ? `<a href="#panel/yorumlar" class="btn btn-outline" data-route="panel" data-panel-tab="yorumlar">Panel Yanıt Kutusu (${unansweredCount})</a>` : ""}
           </div>
         </div>
       </section>
@@ -145,7 +145,7 @@
 
                 <div class="field">
                   <label for="rev-author">Adınız Soyadınız</label>
-                  <input id="rev-author" class="input" required value="${U.escapeHtml(user.name)}" />
+                  <input id="rev-author" class="input" required value="${U.escapeHtml(isStaff ? user.name : "")}" placeholder="Adınız Soyadınız" />
                 </div>
 
                 <div class="form-row-2">
@@ -283,14 +283,19 @@
 
         ${isReplyOpen ? `
           <form class="inline-composer" data-reply-form="${rev.id}">
-            <div class="text-xs muted"><strong>${U.escapeHtml(user.name)}</strong> (${U.escapeHtml(user.roleLabel)}) olarak yanıtlıyorsunuz</div>
             ${isStaff ? `
+              <div class="text-xs muted"><strong>${U.escapeHtml(user.name)}</strong> (${U.escapeHtml(user.roleLabel)}) olarak yanıtlıyorsunuz</div>
               <div class="tpl-strip">
                 ${D.QUICK_REPLY_TEMPLATES.map((tpl, idx) => `
                   <button type="button" class="tpl-btn" data-quick-tpl="${idx}">Hazır yanıt ${idx + 1}</button>
                 `).join("")}
               </div>
-            ` : ""}
+            ` : `
+              <div class="field">
+                <label>Adınız Soyadınız</label>
+                <input class="input" name="replyAuthor" required placeholder="Adınız Soyadınız" />
+              </div>
+            `}
             <textarea class="textarea" name="replyText" rows="3" required placeholder="Yanıtınızı yazın..."></textarea>
             <div class="flex-row">
               <button type="submit" class="btn btn-primary btn-sm">Yanıtı Yayınla</button>
@@ -447,13 +452,16 @@
         const text = form.querySelector("textarea[name='replyText']").value.trim();
         if (!rev || !text) return;
         const user = app.getCurrentUser();
+        const isStaffReply = user.role === "admin" || user.role === "driver";
+        const authorInput = form.querySelector("input[name='replyAuthor']");
+        const replyAuthorName = isStaffReply ? user.name : ((authorInput && authorInput.value.trim()) || "Yolcu");
         rev.replies = rev.replies || [];
         rev.replies.push({
           id: U.uid("rep"),
           authorId: user.id,
-          authorName: user.name,
-          authorRole: user.roleLabel,
-          isOfficial: user.role === "admin" || user.role === "driver",
+          authorName: replyAuthorName,
+          authorRole: isStaffReply ? user.roleLabel : "Yolcu",
+          isOfficial: isStaffReply,
           text,
           createdAt: new Date().toISOString()
         });
