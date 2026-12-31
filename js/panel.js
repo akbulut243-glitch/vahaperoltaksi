@@ -380,7 +380,7 @@
                 <select id="pm-cat" class="select">
                   <option ${uploadTarget === "vehicle" ? "selected" : ""}>Aracım</option>
                   <option>İç Mekan</option>
-                  <option>Şehir</option>
+                  <option>Elazığ</option>
                   <option>Durak</option>
                   <option>Yolcu Kareleri</option>
                 </select>
