@@ -59,7 +59,7 @@
 
       <section class="section-tight">
         <div class="container">
-          ${showNewTopicForm ? renderNewTopicComposer() : ""}
+          ${showNewTopicForm ? renderNewTopicComposer(app) : ""}
 
           <div class="forum-layout">
             <aside class="cat-nav">
@@ -138,7 +138,9 @@
     `;
   }
 
-  function renderNewTopicComposer() {
+  function renderNewTopicComposer(app) {
+    const user = app.getCurrentUser();
+    const isStaff = user.role === "admin" || user.role === "driver";
     return `
       <div class="panel panel-pad mb-2">
         <div class="flex-between mb-2">
@@ -146,6 +148,12 @@
           <button type="button" class="btn btn-ghost btn-sm" id="close-new-topic-btn">Kapat</button>
         </div>
         <form id="new-topic-form" class="form-stack">
+          ${!isStaff ? `
+            <div class="field">
+              <label for="nt-author">Adınız Soyadınız</label>
+              <input id="nt-author" class="input" required placeholder="Adınız Soyadınız" />
+            </div>
+          ` : ""}
           <div class="form-row-2">
             <div class="field">
               <label for="nt-title">Konu Başlığı</label>
@@ -295,8 +303,14 @@
           </div>
 
           <div class="panel panel-pad mt-3">
-            <h4 class="mb-2">Konuya Yanıt Yaz — <span class="muted" style="font-weight:500">${U.escapeHtml(user.name)}</span></h4>
+            <h4 class="mb-2">Konuya Yanıt Yaz ${isStaff ? `— <span class="muted" style="font-weight:500">${U.escapeHtml(user.name)}</span>` : ""}</h4>
             <form id="forum-reply-form" data-topic-id="${topic.id}" class="form-stack">
+              ${!isStaff ? `
+                <div class="field">
+                  <label for="fr-author">Adınız Soyadınız</label>
+                  <input id="fr-author" class="input" required placeholder="Adınız Soyadınız" />
+                </div>
+              ` : ""}
               <div class="field">
                 <textarea id="fr-text" class="textarea" rows="4" required placeholder="Görüşünüzü veya cevabınızı yazın..."></textarea>
               </div>
@@ -366,6 +380,9 @@
       ntForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const user = app.getCurrentUser();
+        const isStaff = user.role === "admin" || user.role === "driver";
+        const authorEl = document.getElementById("nt-author");
+        const authorName = isStaff ? user.name : ((authorEl && authorEl.value.trim()) || "Yolcu");
         const title = document.getElementById("nt-title").value.trim();
         const category = document.getElementById("nt-cat").value;
         const content = document.getElementById("nt-content").value.trim();
@@ -381,7 +398,7 @@
             target: "Forum",
             dataUrl: p.dataUrl,
             sizeKB: p.sizeKB,
-            uploadedBy: user.name,
+            uploadedBy: authorName,
             createdAt: now
           });
         });
@@ -392,8 +409,8 @@
           title,
           content,
           authorId: user.id,
-          authorName: user.name,
-          authorRole: user.roleLabel,
+          authorName,
+          authorRole: isStaff ? user.roleLabel : "Yolcu",
           pinned: false,
           tags: tags.length ? tags : ["İstanbul"],
           photos,
@@ -486,6 +503,9 @@
         const text = document.getElementById("fr-text").value.trim();
         if (!topic || !text) return;
         const user = app.getCurrentUser();
+        const isStaff = user.role === "admin" || user.role === "driver";
+        const frAuthorEl = document.getElementById("fr-author");
+        const replyAuthorName = isStaff ? user.name : ((frAuthorEl && frAuthorEl.value.trim()) || "Yolcu");
         const now = new Date().toISOString();
         const photos = replyPendingPhotos.map((p) => p.dataUrl);
 
@@ -497,7 +517,7 @@
             target: "Forum",
             dataUrl: p.dataUrl,
             sizeKB: p.sizeKB,
-            uploadedBy: user.name,
+            uploadedBy: replyAuthorName,
             createdAt: now
           });
         });
@@ -506,9 +526,9 @@
         topic.replies.push({
           id: U.uid("frep"),
           authorId: user.id,
-          authorName: user.name,
-          authorRole: user.roleLabel,
-          isOfficial: user.role === "admin" || user.role === "driver",
+          authorName: replyAuthorName,
+          authorRole: isStaff ? user.roleLabel : "Yolcu",
+          isOfficial: isStaff,
           text,
           photos,
           createdAt: now
