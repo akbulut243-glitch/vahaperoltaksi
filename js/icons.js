@@ -64,7 +64,7 @@
   }
 
   function trPlate(plateText, small) {
-    const clean = String(plateText || "34 TKS 1923").trim();
+    const clean = String(plateText || "23 T 0423").trim();
     const escaped = global.SariYolUtils ? global.SariYolUtils.escapeHtml(clean) : clean;
     return `<span class="tr-plate ${small ? "tr-plate-sm" : ""}"><span class="tr-plate-eu">TR</span><span class="tr-plate-num">${escaped}</span></span>`;
   }
