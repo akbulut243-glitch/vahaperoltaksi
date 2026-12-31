@@ -787,7 +787,7 @@ h1, h2, h3, h4, h5 {
 .hero-editorial-bg {
   position: absolute;
   inset: 0;
-  background-image: url('../assets/images/hero-taxi.jpg');
+  background-image: url('../assets/images/hero-elazig.jpg');
   background-size: cover;
   background-position: center 48%;
   filter: contrast(1.04) saturate(0.92);
