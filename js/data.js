@@ -22,18 +22,12 @@
   ];
 
   const PRESET_ROUTES = [
-    { label: "Gazi Cd. – Elazığ Havalimanı (EZS)", from: "Gazi Caddesi / İzzetpaşa", to: "Elazığ Havalimanı (EZS)", km: 12, waitMin: 4, tolls: [] },
-    { label: "Çaydaçıra – Fethi Sekin Şehir Hast.", from: "Çaydaçıra Mahallesi", to: "Fethi Sekin Şehir Hastanesi", km: 11, waitMin: 5, tolls: [] },
-    { label: "Elazığ Otogar – Fırat Üniversitesi", from: "Elazığ Şehirlerarası Otogar", to: "Fırat Üniversitesi", km: 8, waitMin: 4, tolls: [] },
-    { label: "İzzetpaşa – Tarihi Harput", from: "İzzetpaşa Meydanı", to: "Harput Kalesi", km: 7, waitMin: 3, tolls: [] },
-    { label: "Elazığ Merkez – Hazar Gölü (Sivrice)", from: "Elazığ Merkez", to: "Hazar Gölü / Sivrice", km: 28, waitMin: 5, tolls: [] },
-    { label: "Elazığ Merkez – Keban Barajı", from: "Elazığ Merkez", to: "Keban / Çırçır Şelalesi", km: 48, waitMin: 5, tolls: [] }
-  ];
-
-  const TOLL_OPTIONS = [
-    { id: "pertek", label: "Pertek Feribot Geçişi (Araç)", price: 180 },
-    { id: "harput_wait", label: "Harput Gezi Beklemesi (+30 dk)", price: 180 },
-    { id: "hazar_wait", label: "Hazar Gölü / Keban Bekleme (+1 Saat)", price: 350 }
+    { id: "rt_1", label: "Gazi Cd. – Elazığ Havalimanı (EZS)", from: "Gazi Caddesi / İzzetpaşa", to: "Elazığ Havalimanı (EZS)", km: 12, waitMin: 4 },
+    { id: "rt_2", label: "Çaydaçıra – Fethi Sekin Şehir Hast.", from: "Çaydaçıra Mahallesi", to: "Fethi Sekin Şehir Hastanesi", km: 11, waitMin: 5 },
+    { id: "rt_3", label: "Elazığ Otogar – Fırat Üniversitesi", from: "Elazığ Şehirlerarası Otogar", to: "Fırat Üniversitesi", km: 8, waitMin: 4 },
+    { id: "rt_4", label: "İzzetpaşa – Tarihi Harput", from: "İzzetpaşa Meydanı", to: "Harput Kalesi", km: 7, waitMin: 3 },
+    { id: "rt_5", label: "Elazığ Merkez – Hazar Gölü (Sivrice)", from: "Elazığ Merkez", to: "Hazar Gölü / Sivrice", km: 28, waitMin: 5 },
+    { id: "rt_6", label: "Elazığ Merkez – Keban Barajı", from: "Elazığ Merkez", to: "Keban / Çırçır Şelalesi", km: 48, waitMin: 5 }
   ];
 
   const QUICK_REPLY_TEMPLATES = [
@@ -69,6 +63,7 @@
           waitPerMin: 6
         }
       },
+      presetRoutes: PRESET_ROUTES.map((r) => Object.assign({}, r)),
       vehicle: {
         name: "2024 Toyota Corolla Hybrid",
         plate: "23 T 0423",
@@ -502,7 +497,6 @@
   global.SariYolData = {
     FORUM_CATEGORIES,
     PRESET_ROUTES,
-    TOLL_OPTIONS,
     QUICK_REPLY_TEMPLATES,
     createDefaultState
   };
