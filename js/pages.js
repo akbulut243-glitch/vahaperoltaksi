@@ -139,12 +139,12 @@
 
           <div class="split-55-45">
             <div>
-              <div class="vehicle-stage" data-lightbox-src="${U.escapeHtml(v.mainImage)}" data-lightbox-title="${U.escapeHtml(v.name)}" data-lightbox-desc="${U.escapeHtml(v.description)}" data-lightbox-meta="${U.escapeHtml(v.plate)}">
-                <img src="${U.escapeHtml(v.mainImage)}" alt="${U.escapeHtml(v.name)}" />
+              <div class="vehicle-stage" id="home-vehicle-stage" data-lightbox-src="${U.escapeHtml(v.mainImage)}" data-lightbox-title="${U.escapeHtml(v.name)}" data-lightbox-desc="${U.escapeHtml(v.description)}" data-lightbox-meta="${U.escapeHtml(v.plate)}">
+                <img id="home-vehicle-main-img" src="${U.escapeHtml(v.mainImage)}" alt="${U.escapeHtml(v.name)}" />
               </div>
-              <div class="vehicle-thumbs">
+              <div class="vehicle-thumbs" id="home-vehicle-thumbs">
                 ${(v.photos || [v.mainImage]).slice(0, 4).map((src, idx) => `
-                  <div class="vehicle-thumb ${src === v.mainImage ? "active" : ""}" data-lightbox-src="${U.escapeHtml(src)}" data-lightbox-title="${U.escapeHtml(v.name)} (${idx + 1})" data-lightbox-desc="${U.escapeHtml(v.plate)}" data-lightbox-meta="Araç Fotoğrafı">
+                  <div class="vehicle-thumb ${src === v.mainImage ? "active" : ""}" data-hover-src="${U.escapeHtml(src)}" data-lightbox-src="${U.escapeHtml(src)}" data-lightbox-title="${U.escapeHtml(v.name)} (${idx + 1})" data-lightbox-desc="${U.escapeHtml(v.plate)}" data-lightbox-meta="Araç Fotoğrafı">
                     <img src="${U.escapeHtml(src)}" alt="Araç ${idx + 1}" />
                   </div>
                 `).join("")}
@@ -350,6 +350,25 @@
         app.navigate("forum");
       });
     });
+
+    // Küçük resimlerin üzerine gelince üstteki büyük resmi anlık değiştir
+    const homeStage = document.getElementById("home-vehicle-stage");
+    const homeMainImg = document.getElementById("home-vehicle-main-img");
+    const homeThumbs = document.querySelectorAll("#home-vehicle-thumbs .vehicle-thumb");
+    if (homeStage && homeMainImg && homeThumbs.length) {
+      homeThumbs.forEach((thumb) => {
+        const preview = () => {
+          const src = thumb.dataset.hoverSrc;
+          if (!src) return;
+          homeMainImg.src = src;
+          homeStage.dataset.lightboxSrc = src;
+          homeThumbs.forEach((t) => t.classList.remove("active"));
+          thumb.classList.add("active");
+        };
+        thumb.addEventListener("mouseenter", preview);
+        thumb.addEventListener("focus", preview);
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -384,10 +403,10 @@
         <div class="container">
           <div class="split-55-45">
             <div>
-              <div class="vehicle-stage" data-lightbox-src="${U.escapeHtml(activeImg)}" data-lightbox-title="${U.escapeHtml(v.name)}" data-lightbox-desc="${U.escapeHtml(v.description)}" data-lightbox-meta="${U.escapeHtml(v.plate)}">
-                <img src="${U.escapeHtml(activeImg)}" alt="${U.escapeHtml(v.name)}" />
+              <div class="vehicle-stage" id="service-vehicle-stage" data-lightbox-src="${U.escapeHtml(activeImg)}" data-lightbox-title="${U.escapeHtml(v.name)}" data-lightbox-desc="${U.escapeHtml(v.description)}" data-lightbox-meta="${U.escapeHtml(v.plate)}">
+                <img id="service-vehicle-main-img" src="${U.escapeHtml(activeImg)}" alt="${U.escapeHtml(v.name)}" />
               </div>
-              <div class="vehicle-thumbs">
+              <div class="vehicle-thumbs" id="service-vehicle-thumbs">
                 ${photos.map((src, i) => `
                   <button type="button" class="vehicle-thumb ${src === activeImg ? "active" : ""}" style="padding:0" data-pick-vphoto="${U.escapeHtml(src)}" aria-label="Araç fotoğrafı ${i + 1}">
                     <img src="${U.escapeHtml(src)}" alt="Araç ${i + 1}" />
@@ -433,12 +452,22 @@
     `;
   }
 
-  function bindServices(app) {
-    document.querySelectorAll("[data-pick-vphoto]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedVehiclePhoto = btn.dataset.pickVphoto;
-        app.render();
-      });
+  function bindServices() {
+    const stage = document.getElementById("service-vehicle-stage");
+    const mainImg = document.getElementById("service-vehicle-main-img");
+    const btns = document.querySelectorAll("[data-pick-vphoto]");
+    btns.forEach((btn) => {
+      const activate = () => {
+        const src = btn.dataset.pickVphoto;
+        if (!src || !mainImg || !stage) return;
+        selectedVehiclePhoto = src;
+        mainImg.src = src;
+        stage.dataset.lightboxSrc = src;
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      };
+      btn.addEventListener("mouseenter", activate);
+      btn.addEventListener("click", activate);
     });
   }
 
