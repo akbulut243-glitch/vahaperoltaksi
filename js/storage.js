@@ -3,10 +3,10 @@
    ========================================================================== */
 
 (function (global) {
-  const DB_NAME = "VahapErolTaksiDB_v5";
+  const DB_NAME = "VahapErolTaksiDB_v6_Elazig";
   const STORE_NAME = "appStore";
-  const STATE_KEY = "vahaperoltaksi_auth_v5";
-  const FALLBACK_LS_KEY = "vahaperoltaksi_auth_ls_v5";
+  const STATE_KEY = "vahaperoltaksi_elazig_v6";
+  const FALLBACK_LS_KEY = "vahaperoltaksi_elazig_ls_v6";
   const AUTH_SALT = "vet_2026_auth_v1:";
 
   function openDB() {
