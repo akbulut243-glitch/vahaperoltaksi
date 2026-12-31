@@ -173,7 +173,7 @@
 
               <div class="flex-row mt-2">
                 <a href="tel:+${U.normalizeWhatsAppTR(s.phone)}" class="btn btn-ink">${I.icon("phone", 15)} ${U.escapeHtml(s.phone)}</a>
-                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi çağırmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp'tan Ara</a>
+                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi çağırmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp</a>
                 <a href="#ucret-hesapla" class="btn btn-outline" data-route="ucret-hesapla">${I.icon("calc", 15)} Ücret Hesapla</a>
               </div>
             </div>
@@ -423,7 +423,7 @@
               <div class="divider"></div>
               <div class="flex-row">
                 <button type="button" class="btn btn-ink" data-action="open-quick-booking">Rezervasyon Yap</button>
-                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi müsaitlik durumunu öğrenebilir miyim?")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp'tan Ara</a>
+                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi müsaitlik durumunu öğrenebilir miyim?")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp</a>
                 ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("edit", 14)} Bilgileri Düzenle</a>` : ""}
               </div>
             </div>
@@ -1052,7 +1052,7 @@
           </div>
           <div class="flex-row">
             <a href="tel:+${U.normalizeWhatsAppTR(s.phone)}" class="btn btn-primary btn-lg">${I.icon("phone", 16)} ${U.escapeHtml(s.phone)}</a>
-            <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi için ulaşmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg">${I.icon("whatsapp", 16)} WhatsApp'tan Ara</a>
+            <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi için ulaşmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg">${I.icon("whatsapp", 16)} WhatsApp</a>
           </div>
         </div>
       </section>
