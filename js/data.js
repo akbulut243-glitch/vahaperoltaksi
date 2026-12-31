@@ -47,7 +47,11 @@
   function createDefaultState() {
     return {
       theme: "light",
-      currentUserId: "u_driver",
+      auth: {
+        // Salted SHA-256 digest of panel credentials (plaintext is never stored)
+        credentialHash: "bff00d239376a8087d9451ea1515bbf3bdc346a3adc63bb0386d94ec26f83ed8"
+      },
+      currentUserId: "u_guest",
       siteSettings: {
         brandName: "Vahap Erol Taksi",
         brandSubtitle: "Beşiktaş • Tek Araç Özel Taksi",
