@@ -926,9 +926,10 @@
           app.state.vehicle.photos = app.state.vehicle.photos || [];
           stagedUploads.forEach((pic, idx) => {
             const itemTitle = stagedUploads.length > 1 ? `${title} (${idx + 1})` : title;
+            const medId = U.uid("med");
             app.state.vehicle.photos.unshift(pic.dataUrl);
-            app.state.mediaLibrary.unshift({ id: U.uid("med"), title: itemTitle, category: "Aracım", target: "Araç Fotoğrafı", dataUrl: pic.dataUrl, sizeKB: pic.sizeKB, uploadedBy: user.name, createdAt: now });
-            app.state.gallery.unshift({ id: U.uid("gal"), title: itemTitle, category: "Aracım", description: desc || app.state.vehicle.name, image: pic.dataUrl, uploaderName: user.name, likes: 1, createdAt: now });
+            app.state.mediaLibrary.unshift({ id: medId, title: itemTitle, category: "Aracım", target: "Araç Fotoğrafı", dataUrl: pic.dataUrl, sizeKB: pic.sizeKB, uploadedBy: user.name, createdAt: now });
+            app.state.gallery.unshift({ id: U.uid("gal"), mediaId: medId, title: itemTitle, category: "Aracım", description: desc || app.state.vehicle.name, image: pic.dataUrl, uploaderName: user.name, likes: 1, createdAt: now });
           });
           if (setMain && stagedUploads[0]) app.state.vehicle.mainImage = stagedUploads[0].dataUrl;
           stagedUploads = [];
@@ -940,9 +941,10 @@
 
         stagedUploads.forEach((pic, idx) => {
           const itemTitle = stagedUploads.length > 1 ? `${title} (${idx + 1})` : title;
-          app.state.mediaLibrary.unshift({ id: U.uid("med"), title: itemTitle, category: cat, target: uploadTarget === "gallery" ? "Galeri" : "Arşiv", dataUrl: pic.dataUrl, sizeKB: pic.sizeKB, uploadedBy: user.name, createdAt: now });
+          const medId = U.uid("med");
+          app.state.mediaLibrary.unshift({ id: medId, title: itemTitle, category: cat, target: uploadTarget === "gallery" ? "Galeri" : "Arşiv", dataUrl: pic.dataUrl, sizeKB: pic.sizeKB, uploadedBy: user.name, createdAt: now });
           if (uploadTarget === "gallery") {
-            app.state.gallery.unshift({ id: U.uid("gal"), title: itemTitle, category: cat, description: desc, image: pic.dataUrl, uploaderName: user.name, likes: 1, createdAt: now });
+            app.state.gallery.unshift({ id: U.uid("gal"), mediaId: medId, title: itemTitle, category: cat, description: desc, image: pic.dataUrl, uploaderName: user.name, likes: 1, createdAt: now });
           }
         });
         stagedUploads = [];
@@ -968,9 +970,15 @@
       btn.addEventListener("click", async () => {
         const m = app.state.mediaLibrary.find((x) => x.id === btn.dataset.mediaToGallery);
         if (!m) return;
-        app.state.gallery.unshift({ id: U.uid("gal"), title: m.title, category: m.category || "Aracım", description: "", image: m.dataUrl, uploaderName: app.getCurrentUser().name, likes: 1, createdAt: new Date().toISOString() });
+        const already = app.state.gallery.some((g) => g.mediaId === m.id || g.image === m.dataUrl);
+        if (already) {
+          app.toast("Bu görsel zaten galeride yayında.", "success");
+          return;
+        }
+        app.state.gallery.unshift({ id: U.uid("gal"), mediaId: m.id, title: m.title, category: m.category || "Aracım", description: "", image: m.dataUrl, uploaderName: app.getCurrentUser().name, likes: 1, createdAt: new Date().toISOString() });
         await app.persist();
         app.toast("Galeriye eklendi.", "success");
+        app.render();
       });
     });
 
@@ -987,9 +995,30 @@
 
     document.querySelectorAll("[data-media-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        app.state.mediaLibrary = app.state.mediaLibrary.filter((x) => x.id !== btn.dataset.mediaDel);
+        const medId = btn.dataset.mediaDel;
+        const targetItem = app.state.mediaLibrary.find((x) => x.id === medId);
+        const removedUrl = targetItem ? targetItem.dataUrl : "";
+
+        // 1. Medya kütüphanesinden sil
+        app.state.mediaLibrary = app.state.mediaLibrary.filter((x) => x.id !== medId);
+
+        // 2. Galeriden de eşleşen tüm kayıtları sil
+        app.state.gallery = (app.state.gallery || []).filter((g) => {
+          if (g.mediaId && g.mediaId === medId) return false;
+          if (removedUrl && g.image === removedUrl) return false;
+          return true;
+        });
+
+        // 3. Araç fotoğraflarındaysa oradan da temizle
+        if (removedUrl && app.state.vehicle) {
+          app.state.vehicle.photos = (app.state.vehicle.photos || []).filter((src) => src !== removedUrl);
+          if (app.state.vehicle.mainImage === removedUrl) {
+            app.state.vehicle.mainImage = app.state.vehicle.photos[0] || "assets/images/fleet-yellow.jpg";
+          }
+        }
+
         await app.persist();
-        app.toast("Görsel silindi.", "success");
+        app.toast("Görsel kütüphaneden ve galeriden kalıcı olarak silindi.", "success");
         app.render();
       });
     });
