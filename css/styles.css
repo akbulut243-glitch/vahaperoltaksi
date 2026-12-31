@@ -369,6 +369,92 @@ h1, h2, h3, h4, h5 {
   flex-shrink: 0;
 }
 
+.panel-trigger-avatar[hidden], .panel-lock-icon[hidden] {
+  display: none;
+}
+
+.panel-lock-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Panel Login Gate */
+.login-gate-wrap {
+  min-height: 62vh;
+  display: grid;
+  place-items: center;
+  padding: 54px 20px;
+}
+
+.login-gate-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 34px 30px;
+}
+
+.login-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap .input {
+  padding-right: 42px;
+}
+
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.pw-toggle:hover {
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+.login-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.login-error[hidden] {
+  display: none;
+}
+
 .panel-trigger-text {
   display: flex;
   flex-direction: column;
