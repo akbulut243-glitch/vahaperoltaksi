@@ -172,7 +172,7 @@
       const unanswered = st.reviews.filter((r) => !r.replies || r.replies.length === 0).length;
 
       const brandTitle = s.brandName || "Vahap Erol Taksi";
-      const brandSub = s.brandSubtitle || "Beşiktaş • Tek Araç Özel Taksi";
+      const brandSub = s.brandSubtitle || "Elazığ Merkez • Tek Araç Özel Taksi";
       document.title = `${brandTitle} — ${brandSub}`;
 
       const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
@@ -188,12 +188,12 @@
       if (phoneEl) {
         const sp = phoneEl.querySelector("span");
         if (sp) sp.textContent = s.phone;
-        phoneEl.href = "tel:+" + (s.whatsapp || "905325553434");
+        phoneEl.href = "tel:+" + (s.whatsapp || "905325552323");
       }
 
       setText("footer-phone", s.phone);
       const fpl = document.getElementById("footer-phone-link");
-      if (fpl) fpl.href = "tel:+" + (s.whatsapp || "905325553434");
+      if (fpl) fpl.href = "tel:+" + (s.whatsapp || "905325552323");
       setText("footer-email", s.email);
       setText("footer-plate", v.plate || s.plate);
       setText("footer-station-name", s.station);
