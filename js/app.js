@@ -1,11 +1,14 @@
 /* ==========================================================================
-   Vahap Erol Taksi — Uygulama Yöneticisi, Dinamik Başlık & Modallar
+   Vahap Erol Taksi — Uygulama Yöneticisi, Oturum Doğrulama & Yönlendirme
    ========================================================================== */
 
 (function (global) {
   const U = global.SariYolUtils;
   const D = global.SariYolData;
   const I = global.SariYolIcons;
+
+  const SESS_KEY = "vet_panel_auth_token_v5";
+  const PERSIST_KEY = "vet_panel_remember_token_v5";
 
   function formatBrandHtml(name) {
     const clean = String(name || "Vahap Erol Taksi").trim();
@@ -20,6 +23,7 @@
     currentRoute: "anasayfa",
     activePanelTab: "ozet",
     activeForumTopicId: null,
+    panelAuthed: false,
 
     async init() {
       const saved = await U.loadState();
@@ -29,15 +33,99 @@
         this.state.siteSettings = Object.assign({}, def.siteSettings, saved.siteSettings || {});
         this.state.siteSettings.tariffs = Object.assign({}, def.siteSettings.tariffs, (saved.siteSettings && saved.siteSettings.tariffs) || {});
         this.state.vehicle = Object.assign({}, def.vehicle, saved.vehicle || {});
+        this.state.auth = Object.assign({}, def.auth, saved.auth || {});
       }
 
+      this.restoreSession();
       this.applyTheme(this.state.theme || "light");
       this.bindGlobalEvents();
       this.parseHashAndRender();
     },
 
+    getExpectedHash() {
+      return (this.state.auth && this.state.auth.credentialHash) || D.createDefaultState().auth.credentialHash;
+    },
+
+    restoreSession() {
+      const expected = this.getExpectedHash();
+      let token = "";
+      try {
+        token = sessionStorage.getItem(SESS_KEY) || localStorage.getItem(PERSIST_KEY) || "";
+      } catch (_) {
+        token = "";
+      }
+      this.panelAuthed = Boolean(token && token === expected);
+    },
+
+    isPanelAuthenticated() {
+      return this.panelAuthed === true;
+    },
+
+    async loginPanel(username, password, remember) {
+      const enteredHash = await U.hashCredentials(username, password);
+      const expected = this.getExpectedHash();
+      if (enteredHash !== expected) {
+        return { ok: false, error: "Kullanıcı adı veya şifre hatalı." };
+      }
+      this.panelAuthed = true;
+      try {
+        sessionStorage.setItem(SESS_KEY, expected);
+        if (remember) localStorage.setItem(PERSIST_KEY, expected);
+        else localStorage.removeItem(PERSIST_KEY);
+      } catch (_) {
+        // ignore storage errors
+      }
+      this.syncChrome();
+      return { ok: true };
+    },
+
+    logoutPanel() {
+      this.panelAuthed = false;
+      try {
+        sessionStorage.removeItem(SESS_KEY);
+        localStorage.removeItem(PERSIST_KEY);
+      } catch (_) {
+        // ignore
+      }
+      this.syncChrome();
+      this.toast("Yönetici oturumu kapatıldı.", "success");
+      this.render();
+    },
+
+    async changePanelCredentials(currentUsername, currentPassword, newUsername, newPassword) {
+      const checkHash = await U.hashCredentials(currentUsername, currentPassword);
+      if (checkHash !== this.getExpectedHash()) {
+        return { ok: false, error: "Mevcut kullanıcı adı veya şifre doğrulanamadı." };
+      }
+      if (!newUsername || newUsername.trim().length < 3) {
+        return { ok: false, error: "Yeni kullanıcı adı en az 3 karakter olmalıdır." };
+      }
+      if (!newPassword || newPassword.length < 6) {
+        return { ok: false, error: "Yeni şifre en az 6 karakter olmalıdır." };
+      }
+      const nextHash = await U.hashCredentials(newUsername.trim(), newPassword);
+      this.state.auth = { credentialHash: nextHash };
+      try {
+        sessionStorage.setItem(SESS_KEY, nextHash);
+        if (localStorage.getItem(PERSIST_KEY)) localStorage.setItem(PERSIST_KEY, nextHash);
+      } catch (_) {
+        // ignore
+      }
+      await this.persist();
+      return { ok: true };
+    },
+
     getCurrentUser() {
-      return this.state.users.find((u) => u.id === this.state.currentUserId) || this.state.users[0];
+      if (this.isPanelAuthenticated()) {
+        return this.state.users.find((u) => u.role === "admin") || this.state.users[0];
+      }
+      return {
+        id: "u_guest",
+        name: "",
+        role: "guest",
+        roleLabel: "Yolcu",
+        avatar: ""
+      };
     },
 
     async persist() {
@@ -79,7 +167,8 @@
       const st = this.state;
       const s = st.siteSettings;
       const v = st.vehicle;
-      const user = this.getCurrentUser();
+      const authed = this.isPanelAuthenticated();
+      const adminUser = st.users.find((u) => u.role === "admin") || st.users[0];
       const unanswered = st.reviews.filter((r) => !r.replies || r.replies.length === 0).length;
 
       const brandTitle = s.brandName || "Vahap Erol Taksi";
@@ -95,11 +184,6 @@
       setText("footer-brand-sub", brandSub);
       setText("footer-copyright", `© 2026 ${brandTitle}`);
 
-      setText("topbar-status-text", v.status);
-      const dot = document.getElementById("topbar-status-dot");
-      if (dot) dot.style.background = global.SariYolPages.statusDotColor(v.status);
-
-      setText("topbar-plate", v.plate || s.plate);
       const phoneEl = document.getElementById("topbar-phone");
       if (phoneEl) {
         const sp = phoneEl.querySelector("span");
@@ -118,12 +202,31 @@
       setText("nav-reviews-count", st.reviews.length);
       setText("nav-forum-count", st.forumTopics.length);
 
-      setText("header-user-name", user.name);
-      const hAv = document.getElementById("header-user-avatar");
-      if (hAv) { hAv.src = user.avatar || "assets/images/driver-avatar.jpg"; hAv.alt = user.name; }
-
+      // Header Panel Button: Giriş yapılmadıysa kilit ikonu + "Panel Girişi", yapıldıysa Profil + Bildirim
+      const lockEl = document.getElementById("header-panel-lock");
+      const avEl = document.getElementById("header-user-avatar");
       const badge = document.getElementById("header-pending-badge");
-      if (badge) { badge.textContent = String(unanswered); badge.hidden = unanswered === 0; }
+
+      if (authed) {
+        if (lockEl) lockEl.hidden = true;
+        if (avEl) {
+          avEl.hidden = false;
+          avEl.src = adminUser.avatar || "assets/images/driver-avatar.jpg";
+          avEl.alt = adminUser.name;
+        }
+        setText("header-user-name", adminUser.name);
+        setText("header-user-sub", "Panel");
+        if (badge) {
+          badge.textContent = String(unanswered);
+          badge.hidden = unanswered === 0;
+        }
+      } else {
+        if (lockEl) lockEl.hidden = false;
+        if (avEl) avEl.hidden = true;
+        setText("header-user-name", "Panel Girişi");
+        setText("header-user-sub", "Yönetici");
+        if (badge) badge.hidden = true;
+      }
 
       document.querySelectorAll("[data-route]").forEach((el) => {
         if (el.classList.contains("nav-link") || el.classList.contains("mobile-nav-link") || el.id === "header-panel-btn") {
@@ -191,7 +294,7 @@
         if (closeBtn) { this.closeModal(closeBtn.dataset.closeModal); return; }
         if (e.target.classList.contains("modal-backdrop")) { e.target.hidden = true; return; }
         if (e.target.closest("[data-action='open-quick-booking']")) { this.openQuickBookingModal({}); return; }
-        if (e.target.closest("[data-action='open-auth']") || e.target.closest("#header-auth-btn")) { this.openAuthModal(); return; }
+        if (e.target.closest("[data-action='logout-panel']")) { this.logoutPanel(); return; }
 
         const routeEl = e.target.closest("[data-route]");
         if (routeEl) {
@@ -238,100 +341,6 @@
       document.getElementById("lightbox-desc").textContent = desc || "";
       document.getElementById("lightbox-meta").textContent = meta || this.state.siteSettings.brandName;
       this.openModal("lightbox-modal");
-    },
-
-    openAuthModal() {
-      const body = document.getElementById("auth-modal-body");
-      const current = this.getCurrentUser();
-
-      body.innerHTML = `
-        <div class="mb-2">
-          <div class="text-xs muted" style="font-weight:600;margin-bottom:8px">MEVCUT HESAPLAR</div>
-          <div class="form-stack" style="gap:8px">
-            ${this.state.users.map((u) => `
-              <div class="panel flex-between" style="padding:11px 14px;${u.id === current.id ? "border-color:var(--ink)" : ""}">
-                <div class="author-row">
-                  ${u.avatar
-                    ? `<img src="${U.escapeHtml(u.avatar)}" alt="" class="monogram" style="width:36px;height:36px" />`
-                    : `<div class="monogram" style="width:36px;height:36px">${U.initials(u.name)}</div>`}
-                  <div>
-                    <strong class="text-sm">${U.escapeHtml(u.name)}</strong>
-                    <div class="text-xs muted">${U.escapeHtml(u.roleLabel)}</div>
-                  </div>
-                </div>
-                ${u.id === current.id
-                  ? `<span class="tag-pill tag-green">Aktif</span>`
-                  : `<button type="button" class="btn btn-ink btn-sm" data-switch-user="${u.id}">Seç</button>`}
-              </div>
-            `).join("")}
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div>
-          <div class="text-xs muted" style="font-weight:600;margin-bottom:8px">YENİ HESAP OLUŞTUR</div>
-          <form id="register-user-form" class="form-stack" style="gap:12px">
-            <div class="form-row-2">
-              <div class="field">
-                <label for="reg-name">Ad Soyad</label>
-                <input id="reg-name" class="input" required placeholder="Adınız Soyadınız" />
-              </div>
-              <div class="field">
-                <label for="reg-role">Hesap Türü</label>
-                <select id="reg-role" class="select">
-                  <option value="member">Yolcu / Üye</option>
-                  <option value="admin">Şoför / Yönetici</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label for="reg-phone">Telefon</label>
-              <input id="reg-phone" class="input" placeholder="05XX XXX XX XX" />
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Oluştur ve Giriş Yap</button>
-          </form>
-        </div>
-      `;
-
-      body.querySelectorAll("[data-switch-user]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          this.state.currentUserId = btn.dataset.switchUser;
-          await this.persist();
-          this.closeModal("auth-modal");
-          this.toast("Aktif hesap: " + this.getCurrentUser().name, "success");
-          this.render();
-        });
-      });
-
-      const regForm = document.getElementById("register-user-form");
-      if (regForm) {
-        regForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const role = document.getElementById("reg-role").value;
-          const newUser = {
-            id: U.uid("u"),
-            name: document.getElementById("reg-name").value.trim(),
-            email: "",
-            phone: document.getElementById("reg-phone").value.trim(),
-            role,
-            roleLabel: role === "admin" ? "Şoför / Site Sahibi" : "Kayıtlı Yolcu",
-            plate: role === "admin" ? this.state.vehicle.plate : "",
-            vehicle: role === "admin" ? this.state.vehicle.name : "",
-            avatar: "",
-            bio: "",
-            joinedAt: new Date().toISOString()
-          };
-          this.state.users.push(newUser);
-          this.state.currentUserId = newUser.id;
-          await this.persist();
-          this.closeModal("auth-modal");
-          this.toast("Hesap oluşturuldu: " + newUser.name, "success");
-          this.render();
-        });
-      }
-
-      this.openModal("auth-modal");
     },
 
     openQuickBookingModal(prefill) {
@@ -387,7 +396,7 @@
         await this.persist();
         this.closeModal("booking-modal");
         this.toast("Rezervasyon talebiniz iletildi.", "success");
-        if (this.currentRoute === "panel") this.render();
+        if (this.currentRoute === "panel" && this.isPanelAuthenticated()) this.render();
       });
 
       this.openModal("booking-modal");
