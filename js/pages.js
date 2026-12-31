@@ -451,7 +451,6 @@
     km: 12,
     waitMin: 4
   };
-  let showAddPresetInline = false;
 
   function calculateFare(tariffs, cs) {
     const opening = Number(tariffs.opening);
@@ -530,36 +529,12 @@
             <div class="panel panel-pad">
               <div class="flex-between" style="margin-bottom:10px">
                 <div class="text-xs muted" style="font-weight:600">SIK KULLANILAN GÜZERGAHLAR (${routes.length})</div>
-                ${isAdmin ? `
-                  <button type="button" class="btn btn-outline btn-sm" id="toggle-add-route-btn">
-                    ${I.icon("plus", 13)} ${showAddPresetInline ? "Formu Kapat" : "Güzergah Ekle"}
-                  </button>
-                ` : ""}
+                ${isAdmin ? `<a href="#panel/ayarlar" class="btn btn-ghost btn-sm" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 13)} Panelden Yönet</a>` : ""}
               </div>
-
-              ${isAdmin && showAddPresetInline ? `
-                <form id="inline-add-route-form" class="panel-subtle form-stack mb-2" style="padding:14px;gap:10px">
-                  <div class="form-row-2">
-                    <div class="field"><label for="ir-from">Başlangıç</label><input id="ir-from" class="input" required placeholder="Örn: Gazi Caddesi" /></div>
-                    <div class="field"><label for="ir-to">Varış</label><input id="ir-to" class="input" required placeholder="Örn: Elazığ Havalimanı" /></div>
-                  </div>
-                  <div class="form-row-2">
-                    <div class="field"><label for="ir-km">Mesafe (km)</label><input id="ir-km" type="number" min="1" max="500" value="10" required class="input mono" /></div>
-                    <div class="field"><label for="ir-wait">Tahmini Bekleme (dk)</label><input id="ir-wait" type="number" min="0" max="90" value="4" required class="input mono" /></div>
-                  </div>
-                  <div class="flex-row">
-                    <button type="submit" class="btn btn-primary btn-sm">Güzergahı Kaydet</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="cancel-add-route-btn">Vazgeç</button>
-                  </div>
-                </form>
-              ` : ""}
 
               <div class="preset-strip">
                 ${routes.length ? routes.map((r, idx) => `
-                  <span class="preset-pill-wrap">
-                    <button type="button" class="preset-pill" data-preset-idx="${idx}">${U.escapeHtml(r.label)} <span class="mono muted">(${r.km} km)</span></button>
-                    ${isAdmin ? `<button type="button" class="preset-del-btn" data-del-preset="${U.escapeHtml(r.id)}" title="Bu güzergahı sil" aria-label="Güzergahı sil">×</button>` : ""}
-                  </span>
+                  <button type="button" class="preset-pill" data-preset-idx="${idx}">${U.escapeHtml(r.label)} <span class="mono muted">(${r.km} km)</span></button>
                 `).join("") : `<span class="text-xs muted">Kayıtlı güzergah yok.</span>`}
               </div>
 
@@ -635,46 +610,6 @@
         calcState.to = p.to;
         calcState.km = p.km;
         calcState.waitMin = p.waitMin || 0;
-        app.render();
-      });
-    });
-
-    const toggleAddBtn = document.getElementById("toggle-add-route-btn");
-    if (toggleAddBtn) toggleAddBtn.addEventListener("click", () => { showAddPresetInline = !showAddPresetInline; app.render(); });
-    const cancelAddBtn = document.getElementById("cancel-add-route-btn");
-    if (cancelAddBtn) cancelAddBtn.addEventListener("click", () => { showAddPresetInline = false; app.render(); });
-
-    const inlineForm = document.getElementById("inline-add-route-form");
-    if (inlineForm) {
-      inlineForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const from = document.getElementById("ir-from").value.trim();
-        const to = document.getElementById("ir-to").value.trim();
-        const km = Math.max(1, Number(document.getElementById("ir-km").value) || 1);
-        const waitMin = Math.max(0, Number(document.getElementById("ir-wait").value) || 0);
-        app.state.presetRoutes = app.state.presetRoutes || [];
-        app.state.presetRoutes.push({
-          id: U.uid("rt"),
-          label: `${from} – ${to}`,
-          from,
-          to,
-          km,
-          waitMin
-        });
-        showAddPresetInline = false;
-        await app.persist();
-        app.toast("Yeni güzergah eklendi.", "success");
-        app.render();
-      });
-    }
-
-    document.querySelectorAll("[data-del-preset]").forEach((btn) => {
-      btn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.delPreset;
-        app.state.presetRoutes = (app.state.presetRoutes || []).filter((r) => r.id !== id);
-        await app.persist();
-        app.toast("Güzergah silindi.", "success");
         app.render();
       });
     });
@@ -800,9 +735,14 @@
                   <figcaption class="gallery-cap">
                     <div class="flex-between">
                       <span class="tag-pill">${U.escapeHtml(g.category)}</span>
-                      <button type="button" class="btn btn-ghost btn-sm" data-like-gallery="${g.id}">
-                        ${I.icon("heart", 14)} <span class="mono">${g.likes || 0}</span>
-                      </button>
+                      <div class="flex-row" style="gap:4px">
+                        <button type="button" class="btn btn-ghost btn-sm" data-like-gallery="${g.id}">
+                          ${I.icon("heart", 14)} <span class="mono">${g.likes || 0}</span>
+                        </button>
+                        ${app.isPanelAuthenticated() ? `
+                          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--red)" data-del-gallery="${g.id}" title="Galeriden sil">${I.icon("trash", 13)}</button>
+                        ` : ""}
+                      </div>
                     </div>
                     <strong class="text-sm">${U.escapeHtml(g.title)}</strong>
                     <span class="text-xs muted">${U.escapeHtml(g.description || "")}</span>
@@ -838,6 +778,20 @@
       });
     });
 
+    document.querySelectorAll("[data-del-gallery]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const gid = btn.dataset.delGallery;
+        const item = app.state.gallery.find((g) => g.id === gid);
+        app.state.gallery = app.state.gallery.filter((g) => g.id !== gid);
+        if (item) {
+          app.state.mediaLibrary = app.state.mediaLibrary.filter((m) => m.id !== item.mediaId && m.dataUrl !== item.image);
+        }
+        await app.persist();
+        app.toast("Fotoğraf galeriden kaldırıldı.", "success");
+        app.render();
+      });
+    });
+
     const fileInput = document.getElementById("qg-file");
     if (fileInput) {
       fileInput.addEventListener("change", async () => {
@@ -865,8 +819,10 @@
         const description = document.getElementById("qg-desc").value.trim();
         const now = new Date().toISOString();
 
+        const medId = U.uid("med");
         app.state.gallery.unshift({
           id: U.uid("gal"),
+          mediaId: medId,
           title,
           category,
           description,
@@ -877,7 +833,7 @@
         });
 
         app.state.mediaLibrary.unshift({
-          id: U.uid("med"),
+          id: medId,
           title,
           category,
           target: "Galeri",
