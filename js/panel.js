@@ -669,6 +669,42 @@
         </div>
 
         <div class="panel panel-pad">
+          <div class="flex-between mb-2">
+            <div>
+              <h3>Sık Kullanılan Güzergahlar (${(app.state.presetRoutes || []).length})</h3>
+              <p class="text-sm muted mt-1">Ücret Hesaplama sayfasında tek tıkla seçilebilen hazır güzergahları ekleyin veya silin.</p>
+            </div>
+            <a href="#ucret-hesapla" class="btn btn-outline btn-sm" data-route="ucret-hesapla">Hesaplayıcıyı Gör</a>
+          </div>
+
+          <form id="panel-add-route-form" class="panel-subtle form-stack mb-2" style="padding:16px">
+            <div class="form-row-2">
+              <div class="field"><label for="pr-from">Başlangıç Noktası</label><input id="pr-from" class="input" required placeholder="Örn: Gazi Caddesi" /></div>
+              <div class="field"><label for="pr-to">Varış Noktası</label><input id="pr-to" class="input" required placeholder="Örn: Elazığ Havalimanı (EZS)" /></div>
+            </div>
+            <div class="form-row-2">
+              <div class="field"><label for="pr-km">Mesafe (km)</label><input id="pr-km" type="number" min="1" max="500" value="10" required class="input mono" /></div>
+              <div class="field"><label for="pr-wait">Tahmini Bekleme (dk)</label><input id="pr-wait" type="number" min="0" max="90" value="4" required class="input mono" /></div>
+            </div>
+            <div><button type="submit" class="btn btn-primary btn-sm">${I.icon("plus", 14)} Yeni Güzergah Ekle</button></div>
+          </form>
+
+          ${(app.state.presetRoutes || []).length ? `
+            <div class="form-stack" style="gap:8px">
+              ${app.state.presetRoutes.map((r) => `
+                <div class="panel-subtle flex-between" style="padding:10px 14px">
+                  <div>
+                    <strong class="text-sm">${U.escapeHtml(r.label)}</strong>
+                    <div class="mono text-xs muted">${r.km} km · ${r.waitMin || 0} dk bekleme</div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" data-panel-del-route="${U.escapeHtml(r.id)}">${I.icon("trash", 13)} Sil</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<p class="text-sm muted">Henüz kayıtlı güzergah yok.</p>`}
+        </div>
+
+        <div class="panel panel-pad">
           <h3 class="mb-2">Giriş Bilgilerini Değiştir</h3>
           <p class="text-sm muted mb-2">Panel kullanıcı adınızı veya şifrenizi güncellemek için mevcut bilgilerinizi doğrulayın.</p>
           <form id="panel-auth-change-form" class="form-stack">
@@ -1056,6 +1092,8 @@
         const user = app.getCurrentUser();
         user.name = document.getElementById("prof-name").value.trim() || user.name;
         s.phone = document.getElementById("st-phone").value.trim() || s.phone;
+        s.whatsapp = U.normalizeWhatsAppTR(s.phone);
+        user.phone = s.phone;
         s.station = document.getElementById("st-station").value.trim() || s.station;
         s.email = document.getElementById("st-email").value.trim() || s.email;
         s.experienceYears = Number(document.getElementById("st-exp").value) || s.experienceYears;
@@ -1065,10 +1103,43 @@
         s.tariffs.minFare = Number(document.getElementById("tf-min").value) || s.tariffs.minFare;
         s.tariffs.waitPerMin = Number(document.getElementById("tf-wait").value) || s.tariffs.waitPerMin;
         await app.persist();
-        app.toast("İletişim ve tarife bilgileri güncellendi.", "success");
+        app.toast("İletişim, WhatsApp numarası ve tarife güncellendi.", "success");
         app.render();
       });
     }
+
+    const addRouteForm = document.getElementById("panel-add-route-form");
+    if (addRouteForm) {
+      addRouteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const from = document.getElementById("pr-from").value.trim();
+        const to = document.getElementById("pr-to").value.trim();
+        const km = Math.max(1, Number(document.getElementById("pr-km").value) || 1);
+        const waitMin = Math.max(0, Number(document.getElementById("pr-wait").value) || 0);
+        app.state.presetRoutes = app.state.presetRoutes || [];
+        app.state.presetRoutes.push({
+          id: U.uid("rt"),
+          label: `${from} – ${to}`,
+          from,
+          to,
+          km,
+          waitMin
+        });
+        await app.persist();
+        app.toast("Yeni güzergah eklendi.", "success");
+        app.render();
+      });
+    }
+
+    document.querySelectorAll("[data-panel-del-route]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.panelDelRoute;
+        app.state.presetRoutes = (app.state.presetRoutes || []).filter((r) => r.id !== id);
+        await app.persist();
+        app.toast("Güzergah silindi.", "success");
+        app.render();
+      });
+    });
 
     const authChangeForm = document.getElementById("panel-auth-change-form");
     if (authChangeForm) {
