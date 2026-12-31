@@ -3,10 +3,10 @@
    ========================================================================== */
 
 (function (global) {
-  const DB_NAME = "VahapErolTaksiDB_v3";
+  const DB_NAME = "VahapErolTaksiDB_v4";
   const STORE_NAME = "appStore";
-  const STATE_KEY = "vahaperoltaksi_state_v3";
-  const FALLBACK_LS_KEY = "vahaperoltaksi_state_ls_v3";
+  const STATE_KEY = "vahaperoltaksi_editorial_v4";
+  const FALLBACK_LS_KEY = "vahaperoltaksi_editorial_ls_v4";
 
   function openDB() {
     return new Promise((resolve, reject) => {
@@ -219,12 +219,17 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  function renderStars(score, max) {
+  function renderStars(score, max, size) {
     const m = max || 5;
     const rounded = Math.round(Number(score) || 0);
-    let html = '<span class="stars-display" aria-label="' + rounded + ' üzerinden ' + m + ' yıldız">';
+    const I = global.SariYolIcons;
+    let html = '<span class="stars-row" aria-label="' + rounded + ' / ' + m + '">';
     for (let i = 1; i <= m; i++) {
-      html += i <= rounded ? "<span>★</span>" : '<span class="star-empty">★</span>';
+      if (I && I.starSolid) {
+        html += I.starSolid(i <= rounded, size || 14);
+      } else {
+        html += i <= rounded ? "<span>★</span>" : '<span class="muted">★</span>';
+      }
     }
     html += "</span>";
     return html;
