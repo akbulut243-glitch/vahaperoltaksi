@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SarıYol Taksi — Tek Araçlı Kişisel Taksi Sitesi Başlangıç Verileri
+   Vahap Erol Taksi — Doğal Türkçe İçerik & Tek Araç Veri Modeli
    ========================================================================== */
 
 (function (global) {
@@ -12,36 +12,36 @@
   }
 
   const FORUM_CATEGORIES = [
-    { id: "tumu", name: "Tüm Konular", icon: "📋", desc: "Topluluktaki tüm güncel tartışmalar" },
-    { id: "trafik", name: "Trafik & Güzergah", icon: "🛣️", desc: "Köprü, tünel ve alternatif yol tüyoları" },
-    { id: "havalimani", name: "Havalimanı & Durak", icon: "✈️", desc: "İGA, Sabiha Gökçen ve durak bilgileri" },
-    { id: "bakim", name: "Araç Bakım & Yakıt", icon: "🔧", desc: "Bakım, lastik ve yakıt tasarrufu sohbetleri" },
-    { id: "anilar", name: "Yolcu Anıları & Tavsiye", icon: "💬", desc: "Güzel yolculuk hikayeleri ve öneriler" },
-    { id: "kayip", name: "Kayıp Eşya İlanları", icon: "🎒", desc: "Araçta unutulan eşyalar için duyurular" },
-    { id: "genel", name: "Genel Sohbet", icon: "🚖", desc: "Taksi kültürü ve serbest sohbet" }
+    { id: "tumu", name: "Tüm Başlıklar", icon: "messages", desc: "Topluluktaki tüm güncel konular" },
+    { id: "trafik", name: "Trafik & Güzergah", icon: "route", desc: "Köprü, tünel ve saatlik yol durumu notları" },
+    { id: "havalimani", name: "Havalimanı & Durak", icon: "plane", desc: "İGA, Sabiha Gökçen çıkış kapıları ve durak bilgisi" },
+    { id: "bakim", name: "Araç Bakımı & Yakıt", icon: "wrench", desc: "Hibrit tüketim, lastik ve periyodik bakım deneyimleri" },
+    { id: "anilar", name: "Yolculuk Notları", icon: "message", desc: "Şehir içi yolculuklardan kısa paylaşımlar" },
+    { id: "kayip", name: "Kayıp Eşya", icon: "briefcase", desc: "Araçta unutulan eşyalar için duyuru panosu" },
+    { id: "genel", name: "Serbest Sohbet", icon: "users", desc: "İstanbul ulaşımı ve genel sohbet" }
   ];
 
   const PRESET_ROUTES = [
-    { label: "Taksim → İstanbul Havalimanı", from: "Taksim Meydanı", to: "İstanbul Havalimanı (İGA)", km: 41, waitMin: 12, tolls: ["yss"] },
-    { label: "Kadıköy → Sabiha Gökçen", from: "Kadıköy Rıhtım", to: "Sabiha Gökçen Havalimanı (SAW)", km: 35, waitMin: 10, tolls: [] },
-    { label: "Beşiktaş → Kadıköy (Avrasya)", from: "Beşiktaş Meydan", to: "Kadıköy", km: 16, waitMin: 14, tolls: ["avrasya"] },
-    { label: "Beşiktaş → Sultanahmet", from: "Beşiktaş", to: "Sultanahmet Meydanı", km: 9, waitMin: 8, tolls: [] },
-    { label: "Üsküdar → Maslak", from: "Üsküdar İskele", to: "Maslak Plazalar", km: 17, waitMin: 15, tolls: ["kopru"] },
-    { label: "Esenler Otogar → Bakırköy", from: "Büyük İstanbul Otogarı", to: "Bakırköy Özgürlük Meydanı", km: 12, waitMin: 6, tolls: [] }
+    { label: "Taksim – İstanbul Havalimanı", from: "Taksim Meydanı", to: "İstanbul Havalimanı (İGA)", km: 41, waitMin: 12, tolls: ["yss"] },
+    { label: "Kadıköy – Sabiha Gökçen", from: "Kadıköy Rıhtım", to: "Sabiha Gökçen (SAW)", km: 35, waitMin: 10, tolls: [] },
+    { label: "Beşiktaş – Kadıköy (Avrasya)", from: "Beşiktaş Meydan", to: "Kadıköy", km: 16, waitMin: 14, tolls: ["avrasya"] },
+    { label: "Beşiktaş – Sultanahmet", from: "Beşiktaş", to: "Sultanahmet", km: 9, waitMin: 8, tolls: [] },
+    { label: "Üsküdar – Maslak", from: "Üsküdar İskele", to: "Maslak", km: 17, waitMin: 15, tolls: ["kopru"] },
+    { label: "Esenler Otogar – Bakırköy", from: "Esenler Otogar", to: "Bakırköy Meydan", km: 12, waitMin: 6, tolls: [] }
   ];
 
   const TOLL_OPTIONS = [
     { id: "kopru", label: "15 Temmuz / FSM Köprüsü", price: 47 },
     { id: "avrasya", label: "Avrasya Tüneli", price: 225 },
-    { id: "yss", label: "Kuzey Marmara / YSS Geçişi", price: 95 },
+    { id: "yss", label: "Kuzey Marmara / YSS", price: 95 },
     { id: "osmangazi", label: "Osmangazi Köprüsü", price: 795 }
   ];
 
   const QUICK_REPLY_TEMPLATES = [
-    "Nazik değerlendirmeniz ve beni tercih ettiğiniz için çok teşekkür ederim. Her zaman güvenli ve keyifli yolculuklar dilerim!",
-    "Güzel sözleriniz beni çok mutlu etti. Bir sonraki yolculuğunuzda tekrar görüşmek dileğiyle!",
-    "Geri bildiriminiz için teşekkürler. İlettiğiniz noktayı mutlaka dikkate alacağım, tekrar beklerim.",
-    "Havalimanına sizi zamanında ve rahatça ulaştırabildiğim için mutluyum. İyi uçuşlar dilerim!"
+    "Değerlendirmeniz için teşekkür ederim. Tekrar görüşmek dileğiyle, iyi günler.",
+    "Güzel yorumunuz için sağ olun, bir sonraki yolculuğunuzda da beklerim.",
+    "Geri bildiriminizi dikkate alıyorum, paylaştığınız için teşekkürler.",
+    "Uçuşunuza rahatça yetişebilmenize sevindim, hayırlı yolculuklar dilerim."
   ];
 
   function createDefaultState() {
@@ -50,15 +50,15 @@
       currentUserId: "u_driver",
       siteSettings: {
         brandName: "Vahap Erol Taksi",
-        brandSubtitle: "7/24 Güvenilir Tek Araç Özel Taksi",
+        brandSubtitle: "Beşiktaş • Tek Araç Özel Taksi",
         phone: "0532 555 34 34",
         whatsapp: "905325553434",
         email: "iletisim@vahaperoltaksi.com",
         plate: "34 TKS 1923",
         station: "Beşiktaş Merkez Taksi Durağı",
-        address: "Beşiktaş Merkez Taksi Durağı, Barbaros Bulvarı No: 42, Beşiktaş / İstanbul",
+        address: "Barbaros Bulvarı No: 42, Beşiktaş / İstanbul",
         experienceYears: 14,
-        bio: "14 yıldır kendi aracımla 7/24 güvenli, temiz ve güler yüzlü taksi hizmeti sunuyorum. Taksimetre şeffaflığı, temassız POS cihazı ve dakiklik her zaman önceliğimdir.",
+        bio: "14 yıldır aynı özenle kendi aracımla Beşiktaş ve İstanbul genelinde çalışıyorum. Şehir içi, erken saat havalimanı ve planlı şehirler arası yolculuklar için doğrudan bana ulaşabilirsiniz.",
         tariffs: {
           opening: 42,
           perKm: 28,
@@ -66,16 +66,15 @@
           waitPerMin: 6.5
         }
       },
-      // TEK ARAÇ BİLGİSİ
       vehicle: {
-        name: "2024 Toyota Corolla Hybrid — Sarı Taksi",
+        name: "2024 Toyota Corolla Hybrid",
         plate: "34 TKS 1923",
         year: "2024",
-        fuel: "Hibrit (Sessiz & Ekonomik)",
+        fuel: "Benzin / Hibrit",
         color: "Sarı Taksi",
         passengers: 4,
         luggage: 3,
-        status: "Müsait", // Müsait | Yolcuda | Mola / Kapalı
+        status: "Müsait",
         mainImage: "assets/images/fleet-yellow.jpg",
         photos: [
           "assets/images/fleet-yellow.jpg",
@@ -85,14 +84,14 @@
         features: [
           "Temassız POS Cihazı",
           "Çift Bölgeli Klima",
-          "USB-C & Lightning Şarj",
-          "Çocuk Koltuğu (Talebe Özel)",
-          "Evcil Hayvan Dostu",
-          "Günlük Ozon Hijyen",
+          "USB-C / Lightning Şarj",
+          "Talebe Özel Çocuk Koltuğu",
+          "Evcil Hayvan Kabulü",
           "Sigara İçilmeyen Kabin",
+          "Günlük İç Temizlik",
           "Geniş Bagaj"
         ],
-        description: "Tek araç, tek şoför güvencesiyle her gün ozon temizliği yapılan, sigara kokusuz, sessiz hibrit motorlu ve %100 güncel taksimetreli şahsi sarı taksim. Şehir içi kısa mesafeden havalimanı ve şehirler arası özel yolculuklara kadar her zaman hazır."
+        description: "Araç içi sigara içilmez, her sabah vardiya öncesi temizlik ve havalandırma yapılır. Hibrit motor sayesinde şehir içinde sessiz bir yolculuk sunar; arka koltukta USB şarj ve araçta temassız POS cihazı hazırdır."
       },
       users: [
         {
@@ -101,24 +100,24 @@
           email: "vahap@vahaperoltaksi.com",
           phone: "0532 555 34 34",
           role: "admin",
-          roleLabel: "Taksici / Site Sahibi",
+          roleLabel: "Şoför / Site Sahibi",
           plate: "34 TKS 1923",
-          vehicle: "2024 Toyota Corolla Hybrid Sarı Taksi",
+          vehicle: "2024 Toyota Corolla Hybrid",
           avatar: "assets/images/driver-avatar.jpg",
-          bio: "Beşiktaş Merkez Durağı şoförü. 14 yıllık güvenli ve kesintisiz sürüş tecrübesi.",
+          bio: "Beşiktaş merkezli, 14 yıllık ticari sürücü. Erken saat havalimanı ve şehir içi düzenli ulaşım.",
           joinedAt: daysAgo(420)
         },
         {
           id: "u_passenger",
-          name: "Selin Kaya",
-          email: "selin.kaya@ornek.com",
+          name: "Pınar Özkan",
+          email: "pinar.ozkan@ornek.com",
           phone: "0533 412 88 90",
           role: "member",
-          roleLabel: "Onaylı Yolcu",
+          roleLabel: "Kayıtlı Yolcu",
           plate: "",
           vehicle: "",
           avatar: "",
-          bio: "Sık seyahat eden, havalimanı transferlerini düzenli kullanan yolcu.",
+          bio: "İş seyahatleri için sık sık havalimanı ulaşımı kullanan yolcu.",
           joinedAt: daysAgo(95)
         }
       ],
@@ -126,79 +125,79 @@
         {
           id: "rev_1",
           authorId: "u_passenger",
-          authorName: "Selin Kaya",
+          authorName: "Pınar Özkan",
           rating: 5,
           subRatings: { cleanliness: 5, safety: 5, punctuality: 5, courtesy: 5 },
-          route: "Beşiktaş → İstanbul Havalimanı",
+          route: "Beşiktaş – İstanbul Havalimanı",
           tripType: "Havalimanı Transfer",
-          title: "Sabah 04:30 uçuşum için tam dakikasında kapıdaydı!",
-          comment: "Bir gece önceden rezervasyon yapmıştım. Vahap Bey tam 04:25'te apartmanın önünde bekliyordu. Valizlerime yardım etti, araç pırıl pırıl ve mis gibi kokuyordu. Trafiksiz en kısa rotadan gidip tam saatinde terminale yetiştirdi. Kesinlikle gönül rahatlığıyla tavsiye ederim.",
+          title: "Sabah 04:30 uçuşuna tam vaktinde gelindi",
+          comment: "Bir akşam önce arayıp saat 04:30 için sözleşmiştik. Vahap Bey 04:25'te kapıdaydı, valizleri bagaja yerleştirmeme yardımcı oldu. Araç temiz ve sessizdi, trafiğe takılmadan zamanında terminale bıraktı.",
           photos: ["assets/images/fleet-yellow.jpg"],
-          helpfulCount: 14,
-          createdAt: hoursAgo(5),
+          helpfulCount: 11,
+          createdAt: hoursAgo(6),
           replies: [
             {
               id: "rep_1",
               authorId: "u_driver",
               authorName: "Vahap Erol",
-              authorRole: "Taksici / Site Sahibi",
+              authorRole: "Şoför / Site Sahibi",
               isOfficial: true,
-              text: "Çok teşekkür ederim Selin Hanım, uçuşunuza rahatça yetişebilmenize çok sevindim. Her zaman beklerim, iyi yolculuklar!",
-              createdAt: hoursAgo(3)
+              text: "Teşekkür ederim Pınar Hanım, uçuşunuza rahat yetişmenize sevindim. İyi yolculuklar dilerim.",
+              createdAt: hoursAgo(4)
             }
           ]
         },
         {
           id: "rev_2",
           authorId: "guest_1",
-          authorName: "Emre Arslan",
+          authorName: "Serkan Doğan",
           rating: 5,
           subRatings: { cleanliness: 5, safety: 5, punctuality: 5, courtesy: 5 },
-          route: "Kadıköy → Sabiha Gökçen",
+          route: "Kadıköy – Sabiha Gökçen",
           tripType: "Havalimanı Transfer",
-          title: "Ailecek 3 bavul ve çocuk koltuğuyla sıfır stres",
-          comment: "Corolla'nın bagajı 3 büyük valizimizi rahatça aldı. Önceden rica ettiğimiz çocuk koltuğu hazır takılıydı. Son derece kibar ve sakin sürüş oldu. Kredi kartı ile anında ödeme yapıp fişimizi aldık.",
+          title: "Üç bavul ve çocuk koltuğuyla rahat geçtik",
+          comment: "Önceden çocuk koltuğu rica etmiştik, takılı halde geldi. Bagaja üç büyük valiz sığdı. Sakin sürüşü ve kartla ödeme kolaylığı için teşekkürler.",
           photos: ["assets/images/taxi-interior.jpg"],
-          helpfulCount: 9,
-          createdAt: hoursAgo(11),
+          helpfulCount: 7,
+          createdAt: hoursAgo(14),
           replies: []
         },
         {
           id: "rev_3",
           authorId: "guest_2",
-          authorName: "Zeynep Aksoy",
+          authorName: "Nilüfer Karaca",
           rating: 4,
           subRatings: { cleanliness: 5, safety: 5, punctuality: 4, courtesy: 5 },
-          route: "Nişantaşı → Üsküdar",
+          route: "Nişantaşı – Üsküdar",
           tripType: "Şehir İçi",
-          title: "Araç tertemizdi, akşam trafiğine rağmen çok sabırlıydı",
-          comment: "Köprü girişinde yoğun trafik vardı ama Vahap Bey alternatif ara yoldan 15 dakika kazandırdı. Aracın iç temizliği ve klima ayarı çok iyiydi. Sadece yoğun saatte 4 dakika geç ulaştı ama bilgilendirme mesajı attığı için hiç sorun olmadı.",
+          title: "Akşam trafiğinde sakin sürüş, temiz kabin",
+          comment: "Köprü girişinde yoğunluk vardı ama ara yollardan iyi idare etti. Aracın içi sigara kokmuyordu, klima ayarı yerindeydi. Yoğunluktan dolayı gelişi 4-5 dakika uzadı ama önceden haber verdi.",
           photos: [],
-          helpfulCount: 6,
+          helpfulCount: 5,
           createdAt: daysAgo(1),
           replies: []
         },
         {
           id: "rev_4",
           authorId: "guest_3",
-          authorName: "Caner Yıldız",
+          authorName: "Tolga Eren",
           rating: 5,
           subRatings: { cleanliness: 5, safety: 5, punctuality: 5, courtesy: 5 },
-          route: "Taksim → Bakırköy",
+          route: "Taksim – Bakırköy",
           tripType: "Şehir İçi",
-          title: "Kedimle veterinere giderken harika ilgilendi",
-          comment: "Taşıma kutusunda kedimle binmem gerekiyordu, birçok taksi almak istememişti. Vahap Bey hiç tereddüt etmeden aldı, klimayı kedim üşümesin diye özenle ayarladı. Gerçekten örnek bir esnaf anlayışı.",
+          title: "Kedimle veterinere giderken sorun çıkarmadı",
+          comment: "Taşıma kutusuyla iki taksi durmadı, Vahap Bey'i aradım beş dakikada geldi. Hiç sorun etmeden aldı, dönüş için de telefonunu kaydettim.",
           photos: [],
-          helpfulCount: 19,
+          helpfulCount: 16,
           createdAt: daysAgo(2),
           replies: [
             {
               id: "rep_2",
               authorId: "u_driver",
               authorName: "Vahap Erol",
-              authorRole: "Taksici / Site Sahibi",
+              authorRole: "Şoför / Site Sahibi",
               isOfficial: true,
-              text: "Can dostlarımız aracımda her zaman baş tacıdır Caner Bey. Minik dostunuza acil şifalar dilerim!",
+              text: "Rica ederim Tolga Bey, taşıma kutusu olduğu sürece hiç problem değil. Geçmiş olsun.",
               createdAt: daysAgo(2)
             }
           ]
@@ -206,24 +205,24 @@
         {
           id: "rev_5",
           authorId: "guest_4",
-          authorName: "Merve Çelik",
+          authorName: "Gülşah Bilgin",
           rating: 5,
           subRatings: { cleanliness: 5, safety: 5, punctuality: 5, courtesy: 5 },
-          route: "Beşiktaş → Maslak",
+          route: "Beşiktaş – Maslak",
           tripType: "Şehir İçi",
-          title: "Unuttuğum telefonumu 20 dakikada geri getirdi!",
-          comment: "Toplantıya telaşla inerken telefonum arka koltukta kalmış. Numarasını aradım, 20 dakika geçmeden bizzat plazanın kapısına kadar getirip teslim etti. Güvenilirlik kelimesinin karşılığı!",
+          title: "Arka koltukta unuttuğum telefonu geri getirdi",
+          comment: "Toplantıya geç kalınca inerken telefonum koltukta kalmış. Durağı aradım, yirmi dakika sonra iş yerinin önüne kadar getirip teslim etti. Çok teşekkür ediyorum.",
           photos: [],
-          helpfulCount: 27,
+          helpfulCount: 23,
           createdAt: daysAgo(4),
           replies: [
             {
               id: "rep_3",
               authorId: "u_driver",
               authorName: "Vahap Erol",
-              authorRole: "Taksici / Site Sahibi",
+              authorRole: "Şoför / Site Sahibi",
               isOfficial: true,
-              text: "Emanetiniz emanetimdir Merve Hanım, her yolculuk sonrası arka koltuğu mutlaka kontrol ediyorum. Geçmiş olsun!",
+              text: "Ne demek Gülşah Hanım, yolcu indikten sonra arkaya bakmayı alışkanlık edindik. Tekrar geçmiş olsun.",
               createdAt: daysAgo(4)
             }
           ]
@@ -231,24 +230,24 @@
         {
           id: "rev_6",
           authorId: "guest_5",
-          authorName: "Burak Şahin",
+          authorName: "Oğuzhan Çetin",
           rating: 5,
           subRatings: { cleanliness: 5, safety: 4, punctuality: 5, courtesy: 5 },
-          route: "Levent → Avrasya → Kadıköy",
+          route: "Levent – Avrasya – Kadıköy",
           tripType: "Gece Yolculuğu",
-          title: "Ücret hesaplayıcıdaki tutarla kuruşu kuruşuna aynı çıktı",
-          comment: "Yola çıkmadan sitedeki ücret hesaplayıcıyı kullandım, taksimetre açılışından bitişine kadar şeffaf bir yolculuk oldu. Fişimi de kurumsal gider için aldım.",
+          title: "Hesaplayıcıdaki tutarla taksimetre neredeyse birebir",
+          comment: "Çıkmadan sitedeki taksimetre hesaplayıcıya bakmıştım, geçiş ücretiyle birlikte aşağı yukarı aynı tutar çıktı. Fişi de temassız ödemeden hemen sonra verdi.",
           photos: [],
-          helpfulCount: 8,
+          helpfulCount: 6,
           createdAt: daysAgo(6),
           replies: [
             {
               id: "rep_4",
               authorId: "u_driver",
               authorName: "Vahap Erol",
-              authorRole: "Taksici / Site Sahibi",
+              authorRole: "Şoför / Site Sahibi",
               isOfficial: true,
-              text: "Şeffaf fiyatlandırma en büyük önceliğim Burak Bey. Bizi tercih ettiğiniz için teşekkür ederim!",
+              text: "Sağ olun Oğuzhan Bey, tarifeyi güncel tutmaya özen gösteriyorum. İyi çalışmalar.",
               createdAt: daysAgo(5)
             }
           ]
@@ -258,25 +257,25 @@
         {
           id: "top_1",
           category: "havalimani",
-          title: "İstanbul Havalimanı (İGA) ve Sabiha Gökçen Karşılama & Çıkış Kapısı Rehberi (2026 Güncel)",
-          content: "Merhaba değerli yolcularım ve meslektaşlarım,\n\nHavalimanından taksiyle çıkış yaparken zaman kaybetmemek için küçük ama çok faydalı bir rehber hazırladım:\n\n1. İGA Gelen Yolcu katında 9. ve 13. kapılar taksi buluşması için en hızlı noktalardır.\n2. Uçuş numaranızı rezervasyon sırasında paylaşırsanız rötar durumunda iniş saatinizi canlı takip ediyorum.\n3. Valizleriniz fazlaysa önceden belirtmeniz yeterli, bagaj düzenini önceden ayarlıyorum.\n\nSizin de havalimanı yolculuklarında eklemek istediğiniz tüyolar varsa aşağıya yazabilirsiniz!",
+          title: "İstanbul Havalimanı (İGA) çıkışında taksiyle en hızlı buluşma kapıları",
+          content: "Havalimanından şehre dönerken zaman kaybetmemek için birkaç kısa not:\n\n1. Gelen yolcu katında 9. ve 13. kapılar araç yanaşması açısından genelde daha rahat oluyor.\n2. Uçuş numarasını önceden yazarsanız olası rötarları iniş saatine göre takip ediyorum.\n3. İkiden fazla büyük valiz varsa rezervasyon notuna eklemeniz yeterli.\n\nSizin de havalimanı çıkışlarında işinize yarayan notlar varsa altına ekleyebilirsiniz.",
           authorId: "u_driver",
           authorName: "Vahap Erol",
-          authorRole: "Taksici / Site Sahibi",
+          authorRole: "Şoför / Site Sahibi",
           pinned: true,
-          tags: ["İGA", "Sabiha Gökçen", "Rehber", "Havalimanı"],
+          tags: ["İGA", "Havalimanı", "Rehber"],
           photos: ["assets/images/hero-taxi.jpg"],
-          likes: 34,
-          views: 412,
+          likes: 28,
+          views: 342,
           createdAt: daysAgo(5),
           replies: [
             {
               id: "frep_1",
               authorId: "u_passenger",
-              authorName: "Selin Kaya",
-              authorRole: "Onaylı Yolcu",
+              authorName: "Pınar Özkan",
+              authorRole: "Kayıtlı Yolcu",
               isOfficial: false,
-              text: "Özellikle 13. kapı tavsiyesi hayat kurtarıyor, geçen hafta 2 dakikada araca bindim. Teşekkürler Vahap Bey!",
+              text: "13. kapı gerçekten çok fark ediyor, geçen hafta bagajdan çıktıktan üç dakika sonra yola çıktık.",
               photos: [],
               createdAt: daysAgo(4)
             }
@@ -285,25 +284,25 @@
         {
           id: "top_2",
           category: "trafik",
-          title: "Akşam 17:30 – 19:30 arası Beşiktaş'tan Anadolu Yakası'na en hızlı geçiş hangisi?",
-          content: "Her gün karşıya geçen yolcularım ve şoför dostlarım, son 2 haftadır 15 Temmuz Köprüsü girişi Zincirlikuyu'dan itibaren kilitleniyor. Sizce bu saatlerde Dolmabahçe üzerinden Avrasya Tüneli mi yoksa sahilden Bebek-FSM bağlantısı mı daha mantıklı? Tecrübelerinizi paylaşır mısınız?",
+          title: "Akşam 18:00 civarı Beşiktaş'tan Anadolu Yakası'na Avrasya mı FSM mi?",
+          content: "Son iki haftadır Zincirlikuyu bağlantısı 17:30'dan itibaren oldukça ağırlaşıyor. Bu saat diliminde sahilden Avrasya Tüneli'ne inmek mi yoksa Bebek üzerinden FSM'ye çıkmak mı daha kısa sürüyor? Düzenli geçenlerin tecrübelerini merak ediyorum.",
           authorId: "u_driver",
           authorName: "Vahap Erol",
-          authorRole: "Taksici / Site Sahibi",
+          authorRole: "Şoför / Site Sahibi",
           pinned: false,
-          tags: ["Trafik", "Avrasya Tüneli", "Köprü", "Beşiktaş"],
-          photos: ["assets/images/hero-taxi.jpg"],
-          likes: 18,
-          views: 229,
+          tags: ["Trafik", "Avrasya", "Beşiktaş"],
+          photos: [],
+          likes: 15,
+          views: 198,
           createdAt: daysAgo(2),
           replies: [
             {
               id: "frep_3",
               authorId: "u_passenger",
-              authorName: "Selin Kaya",
-              authorRole: "Onaylı Yolcu",
+              authorName: "Pınar Özkan",
+              authorRole: "Kayıtlı Yolcu",
               isOfficial: false,
-              text: "18:00'den sonra tünel ücretiyle bile Avrasya Tüneli net 25-30 dakika kazandırıyor. Yağmurlu günlerde FSM daha akıcı oluyor.",
+              text: "Yağmur yoksa Avrasya açık ara daha hızlı oluyor, geçen gün 25 dakika fark etti.",
               photos: [],
               createdAt: daysAgo(2)
             }
@@ -312,25 +311,25 @@
         {
           id: "top_3",
           category: "bakim",
-          title: "2024 Corolla Hybrid taksimle 6 aylık yakıt tüketimi ve bakım deneyimlerim",
-          content: "6 aydır Toyota Corolla Hybrid aracımla günlük ortalama 240 km şehir içi yapıyorum. Ortalama tüketimim klima açıkken bile 4.6 litre civarında sabitlendi. Fren balataları rejeneratif frenleme sayesinde neredeyse hiç aşınmıyor. Merak eden arkadaşların sorularını yanıtlayabilirim.",
+          title: "Corolla Hybrid ile 6 aylık şehir içi yakıt ortalamam ve bakım giderleri",
+          content: "Yaklaşık altı aydır günlük 220–250 km şehir içi kullanıyorum. Klima açıkken bile ortalama 4.6 – 4.8 lt bandında gidiyor. Balata aşınması hibrit frenlemeden dolayı klasik araçlara göre oldukça düşük. Merak eden meslektaşlar sorabilir.",
           authorId: "u_driver",
           authorName: "Vahap Erol",
-          authorRole: "Taksici / Site Sahibi",
+          authorRole: "Şoför / Site Sahibi",
           pinned: false,
-          tags: ["Hibrit", "Yakıt Tasarrufu", "Araç Bakımı"],
+          tags: ["Hibrit", "Bakım", "Yakıt"],
           photos: ["assets/images/fleet-yellow.jpg"],
-          likes: 26,
-          views: 318,
+          likes: 22,
+          views: 276,
           createdAt: daysAgo(3),
           replies: [
             {
               id: "frep_4",
               authorId: "guest_drv",
-              authorName: "Hakan Öztürk",
+              authorName: "Metin Yavuz",
               authorRole: "Taksi Şoförü",
               isOfficial: false,
-              text: "Periyodik 15 bin bakımında yetkili servis ne kadar tuttu Vahap abi? Batarya soğutma filtresini kaç binde temizletiyorsun?",
+              text: "15 bin periyodik bakımında batarya hava filtresini temizlettin mi Vahap usta, ne kadar tuttu?",
               photos: [],
               createdAt: daysAgo(2)
             }
@@ -338,69 +337,42 @@
         },
         {
           id: "top_4",
-          category: "anilar",
-          title: "Yağmurlu gecede acil hastaneye yetiştirdiğim anne adayından gelen güzel haber",
-          content: "Geçen salı gece 02:15'te sağanak yağmurda arayan genç bir çifti 11 dakikada hastaneye yetiştirdim. Bu sabah bebek çikolatasıyla ziyaretime geldiler. Bu mesleğin en güzel yanı işte böyle anlarda insanların hayatına dokunabilmek!",
-          authorId: "u_driver",
-          authorName: "Vahap Erol",
-          authorRole: "Taksici / Site Sahibi",
-          pinned: false,
-          tags: ["Yolcu Anısı", "İstanbul", "İyilik"],
-          photos: [],
-          likes: 47,
-          views: 510,
-          createdAt: daysAgo(4),
-          replies: [
-            {
-              id: "frep_5",
-              authorId: "u_passenger",
-              authorName: "Selin Kaya",
-              authorRole: "Onaylı Yolcu",
-              isOfficial: false,
-              text: "Okurken yüzümde kocaman bir gülümseme oluştu, iyi ki sizin gibi işini severek yapan taksiciler var!",
-              photos: [],
-              createdAt: daysAgo(3)
-            }
-          ]
-        },
-        {
-          id: "top_5",
           category: "kayip",
-          title: "[BULUNDU] 34 TKS 1923 plakalı aracımda unutulan lacivert şemsiye ve kulaklık kutusu",
-          content: "Dün akşam 20:30 civarı Beşiktaş - Etiler güzergahında aracımda unutulan lacivert katlanabilir şemsiye ve beyaz kablosuz kulaklık kutusunu güvenle muhafaza ediyorum. Sahibi telefonumdan ya da buradan ulaşabilir.",
+          title: "Bulundu: 34 TKS 1923 araçta unutulan lacivert şemsiye ve kulaklık kutusu",
+          content: "Dün akşam 20:30 sularında Beşiktaş – Etiler hattında arka koltukta kalan lacivert katlanabilir şemsiye ve beyaz kulaklık kutusu bende duruyor. Sahibi telefonumdan ya da buradan yazarak teslim alabilir.",
           authorId: "u_driver",
           authorName: "Vahap Erol",
-          authorRole: "Taksici / Site Sahibi",
+          authorRole: "Şoför / Site Sahibi",
           pinned: false,
-          tags: ["Kayıp Eşya", "Beşiktaş", "Etiler"],
+          tags: ["Kayıp Eşya", "Beşiktaş"],
           photos: [],
-          likes: 15,
-          views: 164,
+          likes: 12,
+          views: 141,
           createdAt: hoursAgo(18),
           replies: []
         },
         {
-          id: "top_6",
+          id: "top_5",
           category: "genel",
-          title: "Araç içi müşteri memnuniyetini artıran küçük dokunuşlar neler?",
-          content: "Sizce bir taksiye bindiğinizde en çok neye dikkat ediyorsunuz? Temiz koku, telefon şarj kablosu, düşük sesli müzik, temassız POS cihazı... Fikirlerinizi merak ediyorum!",
+          title: "Taksi yolculuğunda en çok neye dikkat ediyorsunuz?",
+          content: "Kısa bir görüş alışverişi açmak istedim: temiz koku, sessiz ortam, telefon şarj kablosu, temassız POS... Yolcuların en çok önemsediği detaylar hangileri?",
           authorId: "u_passenger",
-          authorName: "Selin Kaya",
-          authorRole: "Onaylı Yolcu",
+          authorName: "Pınar Özkan",
+          authorRole: "Kayıtlı Yolcu",
           pinned: false,
-          tags: ["Kalite", "Öneri", "Anket"],
+          tags: ["Öneri", "Yolculuk"],
           photos: ["assets/images/taxi-interior.jpg"],
-          likes: 21,
-          views: 245,
+          likes: 19,
+          views: 215,
           createdAt: daysAgo(1),
           replies: [
             {
               id: "frep_6",
               authorId: "u_driver",
               authorName: "Vahap Erol",
-              authorRole: "Taksici / Site Sahibi",
+              authorRole: "Şoför / Site Sahibi",
               isOfficial: true,
-              text: "Geri bildirimlere göre ilk 3 sırada: 1) Sigara kokmayan temiz araç, 2) Emniyet kemeri ve sakin sürüş, 3) Temassız kart ödemesi yer alıyor.",
+              text: "Bana en sık söylenen üç şey: sigara kokusu olmaması, telefonla konuşulmaması ve temassız kartın sorunsuz çekmesi.",
               photos: [],
               createdAt: hoursAgo(20)
             }
@@ -410,50 +382,50 @@
       gallery: [
         {
           id: "gal_1",
-          title: "Boğaz Hattında Gün Batımı Nöbeti",
-          category: "Şehir & İstanbul",
-          description: "İstanbul sahil yolunda akşam vardiyasına hazırlanan 34 TKS 1923 aracım.",
+          title: "Boğaz sahilinde akşam vardiyası",
+          category: "Şehir",
+          description: "Gün batımında sahil hattından 34 TKS 1923.",
           image: "assets/images/hero-taxi.jpg",
           uploaderName: "Vahap Erol",
-          likes: 42,
+          likes: 34,
           createdAt: daysAgo(6)
         },
         {
           id: "gal_2",
-          title: "2024 Hybrid Sarı Taksim",
+          title: "2024 Corolla Hybrid — Dış görünüm",
           category: "Aracım",
-          description: "Günlük temizliği tamamlanmış, pırıl pırıl şehir içi hibrit aracım.",
+          description: "Sabah temizliği sonrası durak önünden.",
           image: "assets/images/fleet-yellow.jpg",
           uploaderName: "Vahap Erol",
-          likes: 31,
+          likes: 27,
           createdAt: daysAgo(5)
         },
         {
           id: "gal_3",
-          title: "Ozon Temizliği Sonrası İç Kabin",
+          title: "İç mekan ve dijital taksimetre",
           category: "İç Mekan",
-          description: "Her vardiya öncesi dezenfekte edilen deri koltuklar ve dijital taksimetre.",
+          description: "Vardiya öncesi havalandırılmış ve temizlenmiş kabin.",
           image: "assets/images/taxi-interior.jpg",
           uploaderName: "Vahap Erol",
-          likes: 29,
+          likes: 24,
           createdAt: daysAgo(3)
         },
         {
           id: "gal_4",
-          title: "Güler Yüzle Direksiyon Başında",
-          category: "Şoför & Durak",
-          description: "14 yıldır aynı özen ve saygıyla hizmetinizdeyim.",
+          title: "Beşiktaş Merkez Durağı",
+          category: "Durak",
+          description: "14 yıldır aynı bölgede, doğrudan iletişimle.",
           image: "assets/images/driver-avatar.jpg",
           uploaderName: "Vahap Erol",
-          likes: 51,
+          likes: 41,
           createdAt: daysAgo(1)
         }
       ],
       mediaLibrary: [
-        { id: "med_1", title: "Boğaz Gün Batımı Taksi", category: "Şehir & İstanbul", target: "Galeri", dataUrl: "assets/images/hero-taxi.jpg", sizeKB: 210, uploadedBy: "Vahap Erol", createdAt: daysAgo(6) },
-        { id: "med_2", title: "2024 Sarı Hybrid Taksim", category: "Aracım", target: "Araç Fotoğrafı", dataUrl: "assets/images/fleet-yellow.jpg", sizeKB: 185, uploadedBy: "Vahap Erol", createdAt: daysAgo(5) },
-        { id: "med_3", title: "Temiz Kabin İç Görünüm", category: "İç Mekan", target: "Araç Fotoğrafı", dataUrl: "assets/images/taxi-interior.jpg", sizeKB: 172, uploadedBy: "Vahap Erol", createdAt: daysAgo(3) },
-        { id: "med_4", title: "Vahap Erol Profil", category: "Şoför & Durak", target: "Profil", dataUrl: "assets/images/driver-avatar.jpg", sizeKB: 140, uploadedBy: "Vahap Erol", createdAt: daysAgo(1) }
+        { id: "med_1", title: "Boğaz sahili gün batımı", category: "Şehir", target: "Galeri", dataUrl: "assets/images/hero-taxi.jpg", sizeKB: 210, uploadedBy: "Vahap Erol", createdAt: daysAgo(6) },
+        { id: "med_2", title: "Corolla Hybrid dış görünüm", category: "Aracım", target: "Araç Fotoğrafı", dataUrl: "assets/images/fleet-yellow.jpg", sizeKB: 185, uploadedBy: "Vahap Erol", createdAt: daysAgo(5) },
+        { id: "med_3", title: "Kabin ve taksimetre", category: "İç Mekan", target: "Araç Fotoğrafı", dataUrl: "assets/images/taxi-interior.jpg", sizeKB: 172, uploadedBy: "Vahap Erol", createdAt: daysAgo(3) },
+        { id: "med_4", title: "Vahap Erol profil", category: "Durak", target: "Profil", dataUrl: "assets/images/driver-avatar.jpg", sizeKB: 140, uploadedBy: "Vahap Erol", createdAt: daysAgo(1) }
       ],
       bookings: [
         {
@@ -465,7 +437,7 @@
           tripType: "Havalimanı Transfer",
           dateTime: "2027-01-02 06:30",
           passengers: 2,
-          notes: "2 büyük valiz var, temassız kart ile ödenecek.",
+          notes: "2 büyük valiz, temassız kart ile ödenecek.",
           estimatedPrice: 1360,
           status: "Beklemede",
           createdAt: hoursAgo(2)
@@ -475,7 +447,7 @@
           customerName: "Okan Tunç",
           phone: "0542 309 17 65",
           from: "Kadıköy Bağdat Caddesi",
-          to: "Sabiha Gökçen Havalimanı",
+          to: "Sabiha Gökçen (SAW)",
           tripType: "Havalimanı Transfer",
           dateTime: "2027-01-01 14:00",
           passengers: 3,
@@ -486,10 +458,10 @@
         },
         {
           id: "bk_3",
-          customerName: "Selin Kaya",
+          customerName: "Pınar Özkan",
           phone: "0533 412 88 90",
           from: "Beşiktaş Barbaros Bulvarı",
-          to: "Levent Metrocity",
+          to: "Levent",
           tripType: "Şehir İçi",
           dateTime: "2026-12-30 09:15",
           passengers: 1,
@@ -504,9 +476,9 @@
           id: "lst_1",
           reporterName: "Kerem Polat",
           phone: "0534 220 91 12",
-          route: "Taksim → Mecidiyeköy",
+          route: "Taksim – Mecidiyeköy",
           date: "2026-12-30",
-          itemDesc: "Siyah deri kartlık (içinde İstanbulkart ve kimlik var)",
+          itemDesc: "Siyah deri kartlık (İstanbulkart ve kimlik)",
           status: "İnceleniyor",
           createdAt: hoursAgo(14)
         },
@@ -514,10 +486,10 @@
           id: "lst_2",
           reporterName: "Elif Demirci",
           phone: "0537 998 43 21",
-          route: "Beşiktaş → Etiler",
+          route: "Beşiktaş – Etiler",
           date: "2026-12-30",
           itemDesc: "Lacivert katlanabilir şemsiye",
-          status: "Bulundu & Teslim Bekliyor",
+          status: "Bulundu",
           createdAt: hoursAgo(20)
         }
       ]
