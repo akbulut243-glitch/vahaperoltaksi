@@ -238,7 +238,7 @@
             </div>
             <div class="flex-row">
               <a href="#yorumlar" class="btn btn-ink" data-route="yorumlar">Yorum Yaz / Tümü (${st.reviews.length})</a>
-              <a href="#panel/yorumlar" class="btn btn-outline" data-route="panel" data-panel-tab="yorumlar">Yanıtla</a>
+              ${app.isPanelAuthenticated() ? `<a href="#panel/yorumlar" class="btn btn-outline" data-route="panel" data-panel-tab="yorumlar">Yanıtla</a>` : ""}
             </div>
           </div>
 
@@ -374,7 +374,7 @@
           </div>
           <div class="flex-row">
             <button type="button" class="btn btn-primary" data-action="open-quick-booking">${I.icon("car", 15)} Aracı Çağır</button>
-            <a href="#panel/medya" class="btn btn-outline" data-route="panel" data-panel-tab="medya">${I.icon("upload", 15)} Araç Fotoğrafı Ekle</a>
+            ${app.isPanelAuthenticated() ? `<a href="#panel/medya" class="btn btn-outline" data-route="panel" data-panel-tab="medya">${I.icon("upload", 15)} Araç Fotoğrafı Ekle</a>` : ""}
           </div>
         </div>
       </section>
@@ -422,7 +422,7 @@
               <div class="divider"></div>
               <div class="flex-row">
                 <button type="button" class="btn btn-ink" data-action="open-quick-booking">Rezervasyon Yap</button>
-                <a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("edit", 14)} Bilgileri Düzenle</a>
+                ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("edit", 14)} Bilgileri Düzenle</a>` : ""}
               </div>
             </div>
           </div>
@@ -528,7 +528,7 @@
             <h1>Taksimetre &amp; Ücret Hesaplama</h1>
             <p>Mesafe, olası trafik beklemesi ve köprü/tünel geçişlerini seçerek yolculuk öncesi tahmini tutarı görün.</p>
           </div>
-          <a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 15)} Tarifeyi Düzenle</a>
+          ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 15)} Tarifeyi Düzenle</a>` : ""}
         </div>
       </section>
 
@@ -697,8 +697,12 @@
             <p>${U.escapeHtml(app.state.vehicle.name)} aracımın fotoğrafları, kabin detayları ve İstanbul'dan kareler.</p>
           </div>
           <div class="flex-row">
-            <button type="button" class="btn btn-ink" id="toggle-gallery-upload-btn">${I.icon("upload", 15)} Fotoğraf Yükle</button>
-            <a href="#panel/medya" class="btn btn-outline" data-route="panel" data-panel-tab="medya">Medya Merkezi</a>
+            ${app.isPanelAuthenticated() ? `
+              <button type="button" class="btn btn-ink" id="toggle-gallery-upload-btn">${I.icon("upload", 15)} Fotoğraf Yükle</button>
+              <a href="#panel/medya" class="btn btn-outline" data-route="panel" data-panel-tab="medya">Medya Merkezi</a>
+            ` : `
+              <a href="#panel/medya" class="btn btn-outline" data-route="panel" data-panel-tab="medya">${I.icon("lock", 14)} Fotoğraf Yüklemek İçin Giriş</a>
+            `}
           </div>
         </div>
       </section>
