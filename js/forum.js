@@ -1,14 +1,15 @@
 /* ==========================================================================
-   SarıYol Taksi — Taksi Topluluk Forumu (Kategoriler, Konu Aç, Görsel & Yanıt)
+   Vahap Erol Taksi — Topluluk Forumu (Sade Editoryal Tartışma Görünümü)
    ========================================================================== */
 
 (function (global) {
   const U = global.SariYolUtils;
   const D = global.SariYolData;
+  const I = global.SariYolIcons;
 
   let activeCategory = "tumu";
   let searchQuery = "";
-  let sortMode = "newest"; // newest, popular, replies
+  let sortMode = "newest";
   let showNewTopicForm = false;
   let newTopicPhotos = [];
   let replyPendingPhotos = [];
@@ -20,9 +21,7 @@
   function renderForum(app) {
     if (app.activeForumTopicId) {
       const topic = app.state.forumTopics.find((t) => t.id === app.activeForumTopicId);
-      if (topic) {
-        return renderTopicDetail(app, topic);
-      }
+      if (topic) return renderTopicDetail(app, topic);
       app.activeForumTopicId = null;
     }
 
@@ -47,105 +46,91 @@
       });
 
     return `
-      <section class="page-hero">
-        <div class="container page-hero-inner">
+      <section class="page-head">
+        <div class="container page-head-inner">
           <div>
-            <span class="eyebrow">Taksiciler &amp; Yolcular Buluşma Noktası</span>
-            <h1>${U.escapeHtml(app.state.siteSettings.brandName)} Topluluk Forumu</h1>
-            <p>Trafik güzergah tüyoları, havalimanı bilgileri, araç bakım deneyimleri, kayıp eşya ilanları ve yolcu hikayelerini paylaşın.</p>
+            <span class="kicker">Topluluk &amp; Bilgi Paylaşımı</span>
+            <h1>${U.escapeHtml(app.state.siteSettings.brandName)} Forum</h1>
+            <p>İstanbul trafiği, havalimanı çıkışları, araç bakım deneyimleri ve kayıp eşya duyuruları.</p>
           </div>
-          <div class="flex-gap">
-            <button type="button" class="btn btn-primary btn-lg" id="toggle-new-topic-btn">➕ Yeni Konu Aç</button>
-          </div>
+          <button type="button" class="btn btn-ink" id="toggle-new-topic-btn">${I.icon("plus", 15)} Yeni Konu Aç</button>
         </div>
       </section>
 
-      <section class="section-sm">
+      <section class="section-tight">
         <div class="container">
           ${showNewTopicForm ? renderNewTopicComposer() : ""}
 
           <div class="forum-layout">
-            <!-- Sol: Kategoriler & İstatistikler -->
-            <aside class="forum-sidebar">
-              <div class="card card-pad" style="padding:16px">
-                <h4 class="mb-2">Forum Kategorileri</h4>
-                <div class="cat-list">
-                  ${D.FORUM_CATEGORIES.map((cat) => {
-                    const cnt = cat.id === "tumu"
-                      ? topics.length
-                      : topics.filter((t) => t.category === cat.id).length;
-                    return `
-                      <button type="button" class="cat-btn ${activeCategory === cat.id ? "active" : ""}" data-forum-cat="${cat.id}">
-                        <span>${cat.icon} ${U.escapeHtml(cat.name)}</span>
-                        <span class="cat-count">${cnt}</span>
-                      </button>
-                    `;
-                  }).join("")}
-                </div>
-              </div>
+            <aside class="cat-nav">
+              <div class="text-xs muted" style="padding:0 12px 6px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase">Kategoriler</div>
+              ${D.FORUM_CATEGORIES.map((cat) => {
+                const cnt = cat.id === "tumu" ? topics.length : topics.filter((t) => t.category === cat.id).length;
+                return `
+                  <button type="button" class="cat-item ${activeCategory === cat.id ? "active" : ""}" data-forum-cat="${cat.id}">
+                    <span class="flex-row" style="gap:8px">${I.icon(cat.icon, 15)} ${U.escapeHtml(cat.name)}</span>
+                    <span class="cnt">${cnt}</span>
+                  </button>
+                `;
+              }).join("")}
 
-              <div class="card card-pad" style="padding:18px;background:var(--amber-soft);border-color:var(--amber-border)">
-                <h4>📊 Topluluk Özeti</h4>
-                <div class="form-grid mt-1" style="gap:6px;font-size:0.86rem">
-                  <div class="flex-between"><span>Toplam Konu</span><strong>${topics.length}</strong></div>
-                  <div class="flex-between"><span>Toplam Yanıt</span><strong>${topics.reduce((a, t) => a + (t.replies || []).length, 0)}</strong></div>
-                  <div class="flex-between"><span>Kayıtlı Üye</span><strong>${app.state.users.length}</strong></div>
-                </div>
+              <div class="panel panel-pad mt-2" style="padding:16px">
+                <div class="text-xs muted" style="font-weight:600;margin-bottom:8px">ÖZET</div>
+                <dl class="spec-list">
+                  <div class="spec-row" style="padding:7px 0;font-size:0.82rem"><dt>Başlıklar</dt><dd class="mono">${topics.length}</dd></div>
+                  <div class="spec-row" style="padding:7px 0;font-size:0.82rem"><dt>Yanıtlar</dt><dd class="mono">${topics.reduce((a, t) => a + (t.replies || []).length, 0)}</dd></div>
+                  <div class="spec-row" style="padding:7px 0;font-size:0.82rem;border-bottom:none"><dt>Üyeler</dt><dd class="mono">${app.state.users.length}</dd></div>
+                </dl>
               </div>
             </aside>
 
-            <!-- Sağ: Arama + Konu Listesi -->
             <div>
-              <div class="card card-pad mb-2" style="padding:14px 16px">
-                <div class="flex-between">
-                  <input id="forum-search-input" class="input" style="max-width:420px;padding:9px 14px" value="${U.escapeHtml(searchQuery)}" placeholder="🔍 Konu başlığı, etiket veya içerik ara..." />
-                  <div class="flex-gap">
-                    <select id="forum-sort-select" class="select" style="width:auto;padding:9px 12px;font-size:0.84rem">
-                      <option value="newest" ${sortMode === "newest" ? "selected" : ""}>En Yeni</option>
-                      <option value="popular" ${sortMode === "popular" ? "selected" : ""}>En Çok Beğenilen</option>
-                      <option value="replies" ${sortMode === "replies" ? "selected" : ""}>En Çok Yanıtlanan</option>
-                    </select>
-                  </div>
+              <div class="flex-between mb-2">
+                <div style="position:relative;flex:1;max-width:420px">
+                  <input id="forum-search-input" class="input" style="padding-left:36px" value="${U.escapeHtml(searchQuery)}" placeholder="Konu, etiket veya yazar ara..." />
+                  <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-muted);pointer-events:none">${I.icon("search", 15)}</span>
                 </div>
+                <select id="forum-sort-select" class="select" style="width:auto;padding:9px 12px;font-size:0.84rem">
+                  <option value="newest" ${sortMode === "newest" ? "selected" : ""}>En Yeni</option>
+                  <option value="popular" ${sortMode === "popular" ? "selected" : ""}>En Çok Beğenilen</option>
+                  <option value="replies" ${sortMode === "replies" ? "selected" : ""}>En Çok Yanıtlanan</option>
+                </select>
               </div>
 
-              <div class="form-grid" style="gap:12px">
-                ${filtered.length ? filtered.map((t) => {
-                  const cat = getCategoryObj(t.category);
-                  return `
-                    <article class="card card-hover topic-card" data-topic-card="${t.id}">
-                      <div class="topic-vote-col" data-stop-card>
-                        <button type="button" class="vote-btn" data-like-topic="${t.id}" title="Beğen">▲</button>
-                        <strong>${t.likes || 0}</strong>
-                      </div>
-                      <div>
-                        <div class="flex-gap mb-1" style="gap:6px;margin-bottom:6px">
-                          ${t.pinned ? `<span class="badge badge-dark">📌 Sabit</span>` : ""}
-                          <span class="badge badge-amber">${cat.icon} ${U.escapeHtml(cat.name)}</span>
-                          ${(t.photos && t.photos.length) ? `<span class="badge badge-info">📷 ${t.photos.length} Görsel</span>` : ""}
+              ${filtered.length ? `
+                <div class="thread-list">
+                  ${filtered.map((t) => {
+                    const cat = getCategoryObj(t.category);
+                    return `
+                      <article class="thread-row" data-topic-card="${t.id}">
+                        <div class="vote-box" data-stop-card>
+                          <button type="button" class="vote-up" data-like-topic="${t.id}" aria-label="Beğen">▲</button>
+                          <span>${t.likes || 0}</span>
                         </div>
-                        <h3 class="topic-title">${U.escapeHtml(t.title)}</h3>
-                        <p class="topic-excerpt">${U.escapeHtml(t.content)}</p>
-                        <div class="topic-meta">
-                          <span>👤 <strong>${U.escapeHtml(t.authorName)}</strong> (${U.escapeHtml(t.authorRole || "Üye")})</span>
-                          <span>•</span>
-                          <span>${U.timeAgoTR(t.createdAt)}</span>
-                          ${(t.tags || []).slice(0, 3).map((tg) => `<span class="feature-chip">#${U.escapeHtml(tg)}</span>`).join("")}
+                        <div>
+                          <div class="flex-row" style="gap:6px;margin-bottom:6px">
+                            ${t.pinned ? `<span class="tag-pill tag-ink">${I.icon("pin", 11)} Sabit</span>` : ""}
+                            <span class="tag-pill tag-ochre">${U.escapeHtml(cat.name)}</span>
+                            ${(t.photos && t.photos.length) ? `<span class="tag-pill">${I.icon("image", 11)} ${t.photos.length}</span>` : ""}
+                          </div>
+                          <h3 class="thread-title">${U.escapeHtml(t.title)}</h3>
+                          <p class="thread-excerpt">${U.escapeHtml(t.content)}</p>
+                          <div class="thread-meta">
+                            <span><strong>${U.escapeHtml(t.authorName)}</strong> (${U.escapeHtml(t.authorRole || "Üye")})</span>
+                            <span>·</span>
+                            <span>${U.timeAgoTR(t.createdAt)}</span>
+                            ${(t.tags || []).slice(0, 3).map((tg) => `<span class="mono">#${U.escapeHtml(tg)}</span>`).join("")}
+                          </div>
                         </div>
-                      </div>
-                      <div class="topic-stats">
-                        <span class="badge badge-muted">💬 ${(t.replies || []).length} Yanıt</span>
-                        <span class="text-xs">👁️ ${t.views || 1} görüntülenme</span>
-                      </div>
-                    </article>
-                  `;
-                }).join("") : `
-                  <div class="card empty-state">
-                    <h3>Aradığınız kriterde konu bulunamadı</h3>
-                    <p>Yeni bir konu açarak tartışmayı siz başlatabilirsiniz!</p>
-                  </div>
-                `}
-              </div>
+                        <div style="text-align:right;white-space:nowrap">
+                          <div class="mono text-sm"><strong>${(t.replies || []).length}</strong> yanıt</div>
+                          <div class="mono text-xs muted mt-1">${t.views || 1} okuma</div>
+                        </div>
+                      </article>
+                    `;
+                  }).join("")}
+                </div>
+              ` : `<div class="panel empty-box"><h3>Konu bulunamadı</h3><p class="mt-1">Yeni bir tartışma başlatmak için sağ üstteki butonu kullanabilirsiniz.</p></div>`}
             </div>
           </div>
         </div>
@@ -155,60 +140,52 @@
 
   function renderNewTopicComposer() {
     return `
-      <div class="card card-pad mb-2" style="border:2px solid var(--amber)">
+      <div class="panel panel-pad mb-2">
         <div class="flex-between mb-2">
-          <div>
-            <h3>📝 Forumda Yeni Konu Aç</h3>
-            <p class="text-xs text-muted">Soru sorun, deneyim paylaşın, trafik tüyosu verin veya fotoğraf ekleyin.</p>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="close-new-topic-btn">Kapat ×</button>
+          <h3>Yeni Forum Başlığı</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="close-new-topic-btn">Kapat</button>
         </div>
-
-        <form id="new-topic-form" class="form-grid">
+        <form id="new-topic-form" class="form-stack">
           <div class="form-row-2">
             <div class="field">
               <label for="nt-title">Konu Başlığı</label>
-              <input id="nt-title" class="input" required placeholder="Örn: Sabiha Gökçen gece çıkış saatleri hakkında" />
+              <input id="nt-title" class="input" required placeholder="Açık ve kısa bir başlık yazın" />
             </div>
             <div class="field">
               <label for="nt-cat">Kategori</label>
               <select id="nt-cat" class="select">
                 ${D.FORUM_CATEGORIES.filter((c) => c.id !== "tumu").map((c) => `
-                  <option value="${c.id}">${c.icon} ${U.escapeHtml(c.name)}</option>
+                  <option value="${c.id}">${U.escapeHtml(c.name)}</option>
                 `).join("")}
               </select>
             </div>
           </div>
-
           <div class="field">
-            <label for="nt-content">Konu İçeriği</label>
-            <textarea id="nt-content" class="textarea" rows="5" required placeholder="Detaylı açıklamanızı buraya yazın..."></textarea>
+            <label for="nt-content">İçerik</label>
+            <textarea id="nt-content" class="textarea" rows="5" required placeholder="Detayları yazın..."></textarea>
           </div>
-
           <div class="form-row-2">
             <div class="field">
-              <label for="nt-tags">Etiketler (Virgülle ayırın)</label>
-              <input id="nt-tags" class="input" placeholder="Örn: Trafik, İstanbul, Havalimanı" />
+              <label for="nt-tags">Etiketler (virgülle ayırın)</label>
+              <input id="nt-tags" class="input" placeholder="Trafik, Beşiktaş, İGA" />
             </div>
             <div class="field">
-              <label for="nt-photos">📸 Fotoğraf Ekle (İsteğe Bağlı)</label>
+              <label for="nt-photos">Görsel ekle (isteğe bağlı)</label>
               <input id="nt-photos" type="file" accept="image/*" multiple class="input" />
             </div>
           </div>
-
           ${newTopicPhotos.length ? `
-            <div class="upload-preview-grid">
+            <div class="preview-strip">
               ${newTopicPhotos.map((p, idx) => `
-                <div class="upload-preview-item">
+                <div class="preview-thumb">
                   <img src="${p.dataUrl}" alt="Önizleme" />
-                  <button type="button" class="upload-remove-btn" data-rm-topic-photo="${idx}">×</button>
+                  <button type="button" class="preview-rm" data-rm-topic-photo="${idx}">×</button>
                 </div>
               `).join("")}
             </div>
           ` : ""}
-
-          <div class="flex-gap">
-            <button type="submit" class="btn btn-primary">Konuyu Yayınla</button>
+          <div class="flex-row">
+            <button type="submit" class="btn btn-primary">Başlığı Yayınla</button>
             <button type="button" class="btn btn-ghost" id="cancel-new-topic-btn">Vazgeç</button>
           </div>
         </form>
@@ -222,131 +199,122 @@
     const isStaff = user.role === "admin" || user.role === "driver";
 
     return `
-      <section class="page-hero" style="padding:32px 0">
-        <div class="container page-hero-inner">
+      <section class="page-head" style="padding:36px 0 28px">
+        <div class="container page-head-inner">
           <div>
-            <button type="button" class="btn btn-outline btn-sm mb-2" style="color:#fff;border-color:rgba(255,255,255,0.35)" id="back-to-forum-btn">← Tüm Forum Konularına Dön</button>
-            <div class="flex-gap mb-1" style="margin-bottom:8px">
-              ${topic.pinned ? `<span class="badge badge-amber">📌 Sabit Konu</span>` : ""}
-              <span class="badge badge-dark">${cat.icon} ${U.escapeHtml(cat.name)}</span>
+            <button type="button" class="btn btn-ghost btn-sm mb-2" style="padding-left:0" id="back-to-forum-btn">
+              ${I.icon("arrowLeft", 15)} Tüm konulara dön
+            </button>
+            <div class="flex-row" style="gap:7px;margin-bottom:10px">
+              ${topic.pinned ? `<span class="tag-pill tag-ink">${I.icon("pin", 11)} Sabit</span>` : ""}
+              <span class="tag-pill tag-ochre">${U.escapeHtml(cat.name)}</span>
             </div>
-            <h1 style="font-size:clamp(1.45rem,2.6vw,2.1rem)">${U.escapeHtml(topic.title)}</h1>
+            <h1 style="font-size:clamp(1.5rem,2.6vw,2.15rem)">${U.escapeHtml(topic.title)}</h1>
           </div>
-          <div class="flex-gap">
-            <button type="button" class="btn btn-primary btn-sm" data-like-topic="${topic.id}">👍 Beğen (${topic.likes || 0})</button>
+          <div class="flex-row">
+            <button type="button" class="btn btn-outline btn-sm" data-like-topic="${topic.id}">${I.icon("thumbsUp", 14)} Beğen (${topic.likes || 0})</button>
             ${isStaff ? `
-              <button type="button" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.35)" data-pin-topic="${topic.id}">${topic.pinned ? "Sabitlemeyi Kaldır" : "📌 Sabitle"}</button>
-              <button type="button" class="btn btn-danger btn-sm" data-delete-topic="${topic.id}">Sil</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pin-topic="${topic.id}">${I.icon("pin", 14)} ${topic.pinned ? "Sabiti Kaldır" : "Sabitle"}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-delete-topic="${topic.id}">${I.icon("trash", 14)} Sil</button>
             ` : ""}
           </div>
         </div>
       </section>
 
-      <section class="section-sm">
-        <div class="container" style="max-width:940px">
-          <!-- Ana Gönderi -->
-          <article class="card forum-detail-post mb-2">
+      <section class="section-tight">
+        <div class="container" style="max-width:900px">
+          <article class="panel panel-pad mb-2">
             <div class="flex-between mb-2">
               <div class="author-row">
-                <div class="avatar-circle">${U.initials(topic.authorName)}</div>
+                <div class="monogram">${U.initials(topic.authorName)}</div>
                 <div>
-                  <div class="flex-gap" style="gap:6px">
+                  <div class="flex-row" style="gap:7px">
                     <strong>${U.escapeHtml(topic.authorName)}</strong>
-                    <span class="badge badge-amber">${U.escapeHtml(topic.authorRole || "Üye")}</span>
+                    <span class="tag-pill">${U.escapeHtml(topic.authorRole || "Üye")}</span>
                   </div>
-                  <div class="text-xs text-muted">${U.formatDateTR(topic.createdAt)} • 👁️ ${topic.views || 1} görüntülenme</div>
+                  <div class="text-xs muted">${U.formatDateTR(topic.createdAt)} · <span class="mono">${topic.views || 1}</span> okuma</div>
                 </div>
               </div>
-              <div class="feature-chips">
-                ${(topic.tags || []).map((tg) => `<span class="feature-chip">#${U.escapeHtml(tg)}</span>`).join("")}
+              <div class="flex-row">
+                ${(topic.tags || []).map((tg) => `<span class="tag-pill mono">#${U.escapeHtml(tg)}</span>`).join("")}
               </div>
             </div>
 
-            <div style="white-space:pre-line;font-size:0.98rem;line-height:1.75">${U.escapeHtml(topic.content)}</div>
+            <div style="white-space:pre-line;font-size:0.97rem;line-height:1.75;color:var(--ink-2)">${U.escapeHtml(topic.content)}</div>
 
             ${topic.photos && topic.photos.length ? `
-              <div class="review-photos mt-2">
+              <div class="photo-strip mt-2">
                 ${topic.photos.map((src, i) => `
-                  <img src="${U.escapeHtml(src)}" alt="Konu görseli ${i + 1}" style="width:190px;height:130px;object-fit:cover;border-radius:12px;cursor:pointer;border:1px solid var(--border-strong)"
+                  <img src="${U.escapeHtml(src)}" alt="Görsel ${i + 1}" style="width:180px;height:122px"
                     data-lightbox-src="${U.escapeHtml(src)}"
                     data-lightbox-title="${U.escapeHtml(topic.title)}"
                     data-lightbox-desc="${U.escapeHtml(topic.authorName)}"
-                    data-lightbox-meta="Forum Görseli" />
+                    data-lightbox-meta="Forum" />
                 `).join("")}
               </div>
             ` : ""}
           </article>
 
-          <!-- Yanıtlar -->
-          <div class="flex-between mt-3 mb-2">
-            <h3>💬 Yanıtlar (${(topic.replies || []).length})</h3>
-          </div>
+          <h3 class="mt-3 mb-2" style="font-size:1.15rem">Yanıtlar (${(topic.replies || []).length})</h3>
 
-          <div class="form-grid mb-2" style="gap:12px">
+          <div class="form-stack mb-2" style="gap:10px">
             ${(topic.replies || []).length ? topic.replies.map((rep) => `
-              <div class="card forum-reply-card ${rep.isOfficial ? "official-reply" : ""}">
+              <div class="panel panel-pad" style="padding:18px 20px;${rep.isOfficial ? "border-left:3px solid var(--ochre)" : ""}">
                 <div class="flex-between">
                   <div class="author-row">
-                    <div class="avatar-circle" style="width:36px;height:36px;font-size:0.82rem">${U.initials(rep.authorName)}</div>
+                    <div class="monogram" style="width:32px;height:32px;font-size:0.72rem">${U.initials(rep.authorName)}</div>
                     <div>
-                      <div class="flex-gap" style="gap:6px">
-                        <strong>${U.escapeHtml(rep.authorName)}</strong>
-                        <span class="badge ${rep.isOfficial ? "badge-dark" : "badge-muted"}">${U.escapeHtml(rep.authorRole || "Üye")}</span>
+                      <div class="flex-row" style="gap:6px">
+                        <strong class="text-sm">${U.escapeHtml(rep.authorName)}</strong>
+                        <span class="tag-pill ${rep.isOfficial ? "tag-ink" : ""}">${U.escapeHtml(rep.authorRole || "Üye")}</span>
                       </div>
-                      <div class="text-xs text-muted">${U.timeAgoTR(rep.createdAt)}</div>
+                      <div class="text-xs muted">${U.timeAgoTR(rep.createdAt)}</div>
                     </div>
                   </div>
-                  <div class="flex-gap" style="gap:6px">
-                    <button type="button" class="btn btn-ghost btn-sm" data-quote-reply="${U.escapeHtml(rep.authorName)}">❝ Alıntıla</button>
+                  <div class="flex-row" style="gap:6px">
+                    <button type="button" class="btn btn-ghost btn-sm" data-quote-reply="${U.escapeHtml(rep.authorName)}">${I.icon("quote", 13)} Alıntıla</button>
                     ${(isStaff || rep.authorId === user.id) ? `
-                      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger)" data-del-freply="${topic.id}:${rep.id}">Sil</button>
+                      <button type="button" class="btn btn-ghost btn-sm" style="color:var(--red)" data-del-freply="${topic.id}:${rep.id}">Sil</button>
                     ` : ""}
                   </div>
                 </div>
-                <p style="white-space:pre-line;font-size:0.94rem">${U.escapeHtml(rep.text)}</p>
+                <p class="mt-2" style="white-space:pre-line;font-size:0.93rem;color:var(--ink-2)">${U.escapeHtml(rep.text)}</p>
                 ${rep.photos && rep.photos.length ? `
-                  <div class="review-photos">
+                  <div class="photo-strip mt-1">
                     ${rep.photos.map((src) => `
-                      <img src="${U.escapeHtml(src)}" alt="Yanıt fotoğrafı" class="review-photo-thumb"
+                      <img src="${U.escapeHtml(src)}" alt="Yanıt görseli"
                         data-lightbox-src="${U.escapeHtml(src)}"
                         data-lightbox-title="${U.escapeHtml(topic.title)}"
-                        data-lightbox-desc="${U.escapeHtml(rep.authorName + ' yanıt görseli')}"
+                        data-lightbox-desc="${U.escapeHtml(rep.authorName)}"
                         data-lightbox-meta="Forum Yanıtı" />
                     `).join("")}
                   </div>
                 ` : ""}
               </div>
-            `).join("") : `
-              <div class="card empty-state" style="padding:28px">
-                <p>Henüz yanıt yok. İlk yanıtı siz yazın!</p>
-              </div>
-            `}
+            `).join("") : `<div class="panel empty-box" style="padding:26px"><p>Henüz yanıt yazılmadı.</p></div>`}
           </div>
 
-          <!-- Konuya Cevap Yaz Formu -->
-          <div class="card card-pad mt-3">
-            <h4 class="mb-2">✍️ Konuya Cevap Yaz (${U.escapeHtml(user.name)} — ${U.escapeHtml(user.roleLabel)})</h4>
-            <form id="forum-reply-form" data-topic-id="${topic.id}" class="form-grid">
+          <div class="panel panel-pad mt-3">
+            <h4 class="mb-2">Konuya Yanıt Yaz — <span class="muted" style="font-weight:500">${U.escapeHtml(user.name)}</span></h4>
+            <form id="forum-reply-form" data-topic-id="${topic.id}" class="form-stack">
               <div class="field">
-                <textarea id="fr-text" class="textarea" rows="4" required placeholder="Görüşünüzü, tecrübenizi veya cevabınızı yazın..."></textarea>
+                <textarea id="fr-text" class="textarea" rows="4" required placeholder="Görüşünüzü veya cevabınızı yazın..."></textarea>
               </div>
               <div class="field">
-                <label for="fr-photos">📸 Yanıta Fotoğraf Ekle (İsteğe Bağlı)</label>
+                <label for="fr-photos">Fotoğraf ekle (isteğe bağlı)</label>
                 <input id="fr-photos" type="file" accept="image/*" multiple class="input" />
                 ${replyPendingPhotos.length ? `
-                  <div class="upload-preview-grid">
+                  <div class="preview-strip">
                     ${replyPendingPhotos.map((p, idx) => `
-                      <div class="upload-preview-item">
+                      <div class="preview-thumb">
                         <img src="${p.dataUrl}" alt="Önizleme" />
-                        <button type="button" class="upload-remove-btn" data-rm-freply-photo="${idx}">×</button>
+                        <button type="button" class="preview-rm" data-rm-freply-photo="${idx}">×</button>
                       </div>
                     `).join("")}
                   </div>
                 ` : ""}
               </div>
-              <div>
-                <button type="submit" class="btn btn-primary">Yanıtı Gönder</button>
-              </div>
+              <div><button type="submit" class="btn btn-primary">Yanıtı Gönder</button></div>
             </form>
           </div>
         </div>
@@ -357,9 +325,7 @@
   function bindForum(app) {
     const toggleBtn = document.getElementById("toggle-new-topic-btn");
     if (toggleBtn) toggleBtn.addEventListener("click", () => { showNewTopicForm = !showNewTopicForm; app.render(); });
-    const closeBtn = document.getElementById("close-new-topic-btn");
-    const cancelBtn = document.getElementById("cancel-new-topic-btn");
-    [closeBtn, cancelBtn].forEach((b) => {
+    [document.getElementById("close-new-topic-btn"), document.getElementById("cancel-new-topic-btn")].forEach((b) => {
       if (b) b.addEventListener("click", () => { showNewTopicForm = false; newTopicPhotos = []; app.render(); });
     });
 
@@ -380,16 +346,12 @@
     const sortSel = document.getElementById("forum-sort-select");
     if (sortSel) sortSel.addEventListener("change", () => { sortMode = sortSel.value; app.render(); });
 
-    // Konu fotoğraf yükleme
     const ntPhotos = document.getElementById("nt-photos");
     if (ntPhotos) {
       ntPhotos.addEventListener("change", async () => {
         for (const f of Array.from(ntPhotos.files || []).slice(0, 4)) {
-          try {
-            newTopicPhotos.push(await U.processImageFile(f));
-          } catch (err) {
-            app.toast(err.message, "error");
-          }
+          try { newTopicPhotos.push(await U.processImageFile(f)); }
+          catch (err) { app.toast(err.message, "error"); }
         }
         app.render();
       });
@@ -399,7 +361,6 @@
       btn.addEventListener("click", () => { newTopicPhotos.splice(Number(btn.dataset.rmTopicPhoto), 1); app.render(); });
     });
 
-    // Yeni konu oluştur
     const ntForm = document.getElementById("new-topic-form");
     if (ntForm) {
       ntForm.addEventListener("submit", async (e) => {
@@ -408,10 +369,7 @@
         const title = document.getElementById("nt-title").value.trim();
         const category = document.getElementById("nt-cat").value;
         const content = document.getElementById("nt-content").value.trim();
-        const tags = document.getElementById("nt-tags").value
-          .split(",")
-          .map((x) => x.trim())
-          .filter(Boolean);
+        const tags = document.getElementById("nt-tags").value.split(",").map((x) => x.trim()).filter(Boolean);
         const now = new Date().toISOString();
         const photos = newTopicPhotos.map((p) => p.dataUrl);
 
@@ -419,7 +377,7 @@
           app.state.mediaLibrary.unshift({
             id: U.uid("med"),
             title: title + " (Forum)",
-            category: "Forum Görseli",
+            category: "Forum",
             target: "Forum",
             dataUrl: p.dataUrl,
             sizeKB: p.sizeKB,
@@ -428,7 +386,7 @@
           });
         });
 
-        const newTopic = {
+        const topic = {
           id: U.uid("top"),
           category,
           title,
@@ -437,7 +395,7 @@
           authorName: user.name,
           authorRole: user.roleLabel,
           pinned: false,
-          tags: tags.length ? tags : ["Taksi"],
+          tags: tags.length ? tags : ["İstanbul"],
           photos,
           likes: 1,
           views: 1,
@@ -445,17 +403,16 @@
           replies: []
         };
 
-        app.state.forumTopics.unshift(newTopic);
+        app.state.forumTopics.unshift(topic);
         newTopicPhotos = [];
         showNewTopicForm = false;
-        app.activeForumTopicId = newTopic.id;
+        app.activeForumTopicId = topic.id;
         await app.persist();
-        app.toast("Forum konunuz yayınlandı!", "success");
+        app.toast("Forum konusu yayınlandı.", "success");
         app.render();
       });
     }
 
-    // Konu kartına tıkla -> detay
     document.querySelectorAll("[data-topic-card]").forEach((card) => {
       card.addEventListener("click", async (e) => {
         if (e.target.closest("[data-stop-card]")) return;
@@ -471,39 +428,21 @@
       });
     });
 
-    // Beğen
     document.querySelectorAll("[data-like-topic]").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const t = app.state.forumTopics.find((x) => x.id === btn.dataset.likeTopic);
-        if (t) {
-          t.likes = (t.likes || 0) + 1;
-          await app.persist();
-          app.render();
-        }
+        if (t) { t.likes = (t.likes || 0) + 1; await app.persist(); app.render(); }
       });
     });
 
-    // Detaydan geri dön
     const backBtn = document.getElementById("back-to-forum-btn");
-    if (backBtn) {
-      backBtn.addEventListener("click", () => {
-        app.activeForumTopicId = null;
-        replyPendingPhotos = [];
-        app.render();
-      });
-    }
+    if (backBtn) backBtn.addEventListener("click", () => { app.activeForumTopicId = null; replyPendingPhotos = []; app.render(); });
 
-    // Sabitle / Sil
     document.querySelectorAll("[data-pin-topic]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const t = app.state.forumTopics.find((x) => x.id === btn.dataset.pinTopic);
-        if (t) {
-          t.pinned = !t.pinned;
-          await app.persist();
-          app.toast(t.pinned ? "Konu sabitlendi." : "Sabitleme kaldırıldı.", "success");
-          app.render();
-        }
+        if (t) { t.pinned = !t.pinned; await app.persist(); app.toast(t.pinned ? "Sabitlendi." : "Sabitleme kaldırıldı.", "success"); app.render(); }
       });
     });
 
@@ -517,27 +456,19 @@
       });
     });
 
-    // Alıntıla
     document.querySelectorAll("[data-quote-reply]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ta = document.getElementById("fr-text");
-        if (ta) {
-          ta.value = `@${btn.dataset.quoteReply}: ` + ta.value;
-          ta.focus();
-        }
+        if (ta) { ta.value = `@${btn.dataset.quoteReply}: ` + ta.value; ta.focus(); }
       });
     });
 
-    // Yanıta fotoğraf ekle
     const frPhotos = document.getElementById("fr-photos");
     if (frPhotos) {
       frPhotos.addEventListener("change", async () => {
         for (const f of Array.from(frPhotos.files || []).slice(0, 3)) {
-          try {
-            replyPendingPhotos.push(await U.processImageFile(f));
-          } catch (err) {
-            app.toast(err.message, "error");
-          }
+          try { replyPendingPhotos.push(await U.processImageFile(f)); }
+          catch (err) { app.toast(err.message, "error"); }
         }
         app.render();
       });
@@ -547,7 +478,6 @@
       btn.addEventListener("click", () => { replyPendingPhotos.splice(Number(btn.dataset.rmFreplyPhoto), 1); app.render(); });
     });
 
-    // Konuya yanıt gönder
     const frForm = document.getElementById("forum-reply-form");
     if (frForm) {
       frForm.addEventListener("submit", async (e) => {
@@ -557,13 +487,13 @@
         if (!topic || !text) return;
         const user = app.getCurrentUser();
         const now = new Date().toISOString();
-
         const photos = replyPendingPhotos.map((p) => p.dataUrl);
+
         replyPendingPhotos.forEach((p) => {
           app.state.mediaLibrary.unshift({
             id: U.uid("med"),
             title: topic.title.slice(0, 36) + " (Yanıt)",
-            category: "Forum Görseli",
+            category: "Forum",
             target: "Forum",
             dataUrl: p.dataUrl,
             sizeKB: p.sizeKB,
@@ -586,12 +516,11 @@
 
         replyPendingPhotos = [];
         await app.persist();
-        app.toast("Forum yanıtınız eklendi!", "success");
+        app.toast("Yanıtınız eklendi.", "success");
         app.render();
       });
     }
 
-    // Yanıt sil
     document.querySelectorAll("[data-del-freply]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const [tid, rid] = btn.dataset.delFreply.split(":");
@@ -605,8 +534,5 @@
     });
   }
 
-  global.SariYolForum = {
-    renderForum,
-    bindForum
-  };
+  global.SariYolForum = { renderForum, bindForum };
 })(window);
