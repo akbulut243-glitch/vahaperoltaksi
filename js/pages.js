@@ -88,7 +88,7 @@
               </div>
               <div class="hero-stat">
                 <strong>${s.experienceYears} yıl</strong>
-                <span>İstanbul tecrübesi</span>
+                <span>Elazığ tecrübesi</span>
               </div>
               <div class="hero-stat">
                 <strong>7/24</strong>
@@ -102,11 +102,11 @@
             <div class="booking-dock-grid">
               <div class="dock-field">
                 <label for="hb-from">Alınacak Konum</label>
-                <input id="hb-from" required placeholder="Örn: Beşiktaş Meydan" />
+                <input id="hb-from" required placeholder="Örn: Gazi Caddesi / Çaydaçıra" />
               </div>
               <div class="dock-field">
                 <label for="hb-to">Gidilecek Adres</label>
-                <input id="hb-to" required placeholder="Örn: İstanbul Havalimanı" />
+                <input id="hb-to" required placeholder="Örn: Elazığ Havalimanı (EZS)" />
               </div>
               <div class="dock-field">
                 <label for="hb-name">Ad Soyad</label>
@@ -196,18 +196,18 @@
           <div class="service-matrix">
             <div class="service-cell">
               <div class="service-cell-head"><span class="service-num">01</span>${I.icon("car", 18)}</div>
-              <h3>Şehir İçi Ulaşım</h3>
-              <p>Taksimetre esaslı, kısa mesafe ayrımı yapmadan İstanbul'un her noktasına doğrudan ulaşım.</p>
+              <h3>Elazığ Şehir İçi</h3>
+              <p>Gazi Caddesi, Çaydaçıra, Abdullahpaşa, Ataşehir ve tüm mahallelere taksimetre esaslı ulaşım.</p>
             </div>
             <div class="service-cell">
               <div class="service-cell-head"><span class="service-num">02</span>${I.icon("plane", 18)}</div>
-              <h3>Havalimanı Karşılama</h3>
-              <p>İGA ve Sabiha Gökçen uçuşlarında iniş saatinizi takip ederek terminal çıkışında karşılama.</p>
+              <h3>Elazığ Havalimanı (EZS)</h3>
+              <p>İniş ve kalkış uçuş saatlerinizi takip ederek terminal kapısında zamanında karşılama.</p>
             </div>
             <div class="service-cell">
               <div class="service-cell-head"><span class="service-num">03</span>${I.icon("route", 18)}</div>
-              <h3>Şehirler Arası Özel</h3>
-              <p>İzmit, Bursa, Sapanca, Ankara ve çevre illere planlı, molalı tek araç özel yolculuk.</p>
+              <h3>Harput, Hazar &amp; Çevre İller</h3>
+              <p>Harput, Hazar Gölü, Keban, Malatya, Bingöl, Tunceli ve Diyarbakır için planlı özel yolculuk.</p>
             </div>
             <div class="service-cell">
               <div class="service-cell-head"><span class="service-num">04</span>${I.icon("card", 18)}</div>
@@ -444,11 +444,11 @@
      3. ÜCRET HESAPLAMA & TAKSİMETRE
      ------------------------------------------------------------------------ */
   let calcState = {
-    from: "Beşiktaş Meydan",
-    to: "İstanbul Havalimanı (İGA)",
-    km: 38,
-    waitMin: 10,
-    tolls: ["yss"]
+    from: "Gazi Caddesi / İzzetpaşa",
+    to: "Elazığ Havalimanı (EZS)",
+    km: 12,
+    waitMin: 4,
+    tolls: []
   };
 
   function calculateFare(tariffs, cs) {
@@ -526,7 +526,7 @@
           <div>
             <span class="kicker">Şeffaf Ücretlendirme</span>
             <h1>Taksimetre &amp; Ücret Hesaplama</h1>
-            <p>Mesafe, olası trafik beklemesi ve köprü/tünel geçişlerini seçerek yolculuk öncesi tahmini tutarı görün.</p>
+            <p>Mesafe, olası bekleme süresi ve Elazığ içi / çevre rota seçeneklerine göre tahmini tutarı görün.</p>
           </div>
           ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 15)} Tarifeyi Düzenle</a>` : ""}
         </div>
@@ -574,7 +574,7 @@
                 </div>
 
                 <div class="field">
-                  <label>Köprü ve Tünel Geçişleri</label>
+                  <label>Feribot &amp; Gezi Bekleme Seçenekleri (İsteğe Bağlı)</label>
                   <div class="form-row-2">
                     ${D.TOLL_OPTIONS.map((t) => `
                       <label class="panel" style="padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:0.84rem">
@@ -685,7 +685,7 @@
   let galleryPendingImage = null;
 
   function renderGallery(app) {
-    const categories = ["Tümü", "Aracım", "İç Mekan", "Şehir", "Durak", "Yolcu Kareleri"];
+    const categories = ["Tümü", "Aracım", "İç Mekan", "Elazığ", "Durak", "Yolcu Kareleri"];
     const items = app.state.gallery.filter((g) => galleryCat === "Tümü" || g.category === galleryCat);
 
     return `
@@ -694,7 +694,7 @@
           <div>
             <span class="kicker">Fotoğraf Arşivi</span>
             <h1>Galeri</h1>
-            <p>${U.escapeHtml(app.state.vehicle.name)} aracımın fotoğrafları, kabin detayları ve İstanbul'dan kareler.</p>
+            <p>${U.escapeHtml(app.state.vehicle.name)} aracımın fotoğrafları, kabin detayları ve Elazığ'dan kareler.</p>
           </div>
           <div class="flex-row">
             ${app.isPanelAuthenticated() ? `
@@ -726,7 +726,7 @@
                     <select id="qg-cat" class="select">
                       <option>Aracım</option>
                       <option>İç Mekan</option>
-                      <option>Şehir</option>
+                      <option>Elazığ</option>
                       <option>Durak</option>
                       <option>Yolcu Kareleri</option>
                     </select>
@@ -920,7 +920,7 @@
                 <div class="form-row-2">
                   <div class="field">
                     <label for="li-route">Güzergah</label>
-                    <input id="li-route" class="input" required placeholder="Örn: Beşiktaş – Levent" />
+                    <input id="li-route" class="input" required placeholder="Örn: Gazi Caddesi – Çaydaçıra" />
                   </div>
                   <div class="field">
                     <label for="li-date">Tarih</label>
