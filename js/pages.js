@@ -172,7 +172,8 @@
               </dl>
 
               <div class="flex-row mt-2">
-                <a href="tel:+${U.escapeHtml(s.whatsapp)}" class="btn btn-ink">${I.icon("phone", 15)} ${U.escapeHtml(s.phone)}</a>
+                <a href="tel:+${U.normalizeWhatsAppTR(s.phone)}" class="btn btn-ink">${I.icon("phone", 15)} ${U.escapeHtml(s.phone)}</a>
+                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi çağırmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp'tan Ara</a>
                 <a href="#ucret-hesapla" class="btn btn-outline" data-route="ucret-hesapla">${I.icon("calc", 15)} Ücret Hesapla</a>
               </div>
             </div>
@@ -422,6 +423,7 @@
               <div class="divider"></div>
               <div class="flex-row">
                 <button type="button" class="btn btn-ink" data-action="open-quick-booking">Rezervasyon Yap</button>
+                <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi müsaitlik durumunu öğrenebilir miyim?")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">${I.icon("whatsapp", 15)} WhatsApp'tan Ara</a>
                 ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("edit", 14)} Bilgileri Düzenle</a>` : ""}
               </div>
             </div>
@@ -447,9 +449,9 @@
     from: "Gazi Caddesi / İzzetpaşa",
     to: "Elazığ Havalimanı (EZS)",
     km: 12,
-    waitMin: 4,
-    tolls: []
+    waitMin: 4
   };
+  let showAddPresetInline = false;
 
   function calculateFare(tariffs, cs) {
     const opening = Number(tariffs.opening);
@@ -461,24 +463,13 @@
     const appliedMin = rawRide < minFare;
     const rideSubtotal = Math.max(rawRide, minFare);
 
-    let tollTotal = 0;
-    const selectedTolls = [];
-    D.TOLL_OPTIONS.forEach((t) => {
-      if (cs.tolls.includes(t.id)) {
-        tollTotal += t.price;
-        selectedTolls.push(t);
-      }
-    });
-
     return {
       opening,
       distanceCost,
       waitCost,
       minFare,
       appliedMin,
-      tollTotal,
-      selectedTolls,
-      total: Math.round(rideSubtotal + tollTotal)
+      total: Math.round(rideSubtotal)
     };
   }
 
@@ -503,7 +494,6 @@
         <div class="meter-line"><span>Mesafe (${calcState.km} km)</span><strong>${Math.round(res.distanceCost)} ₺</strong></div>
         <div class="meter-line"><span>Bekleme / trafik (${calcState.waitMin} dk)</span><strong>${Math.round(res.waitCost)} ₺</strong></div>
         ${res.appliedMin ? `<div class="meter-line" style="color:var(--ochre)"><span>İndi-bindi taban ücreti</span><strong>${Math.round(res.minFare)} ₺</strong></div>` : ""}
-        ${res.selectedTolls.map((t) => `<div class="meter-line"><span>${U.escapeHtml(t.label)}</span><strong>+${t.price} ₺</strong></div>`).join("")}
       </div>
 
       <button type="button" class="btn btn-primary btn-lg btn-block" id="calc-book-btn">
@@ -518,6 +508,8 @@
   function renderCalculator(app) {
     const tariffs = app.state.siteSettings.tariffs;
     const v = app.state.vehicle;
+    const routes = app.state.presetRoutes || [];
+    const isAdmin = app.isPanelAuthenticated();
     const res = calculateFare(tariffs, calcState);
 
     return `
@@ -526,9 +518,9 @@
           <div>
             <span class="kicker">Şeffaf Ücretlendirme</span>
             <h1>Taksimetre &amp; Ücret Hesaplama</h1>
-            <p>Mesafe, olası bekleme süresi ve Elazığ içi / çevre rota seçeneklerine göre tahmini tutarı görün.</p>
+            <p>Mesafe ve olası bekleme süresini seçerek Elazığ içi ve çevre güzergahların tahmini taksimetre tutarını görün.</p>
           </div>
-          ${app.isPanelAuthenticated() ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 15)} Tarifeyi Düzenle</a>` : ""}
+          ${isAdmin ? `<a href="#panel/ayarlar" class="btn btn-outline" data-route="panel" data-panel-tab="ayarlar">${I.icon("sliders", 15)} Tarife &amp; Güzergah Ayarları</a>` : ""}
         </div>
       </section>
 
@@ -536,11 +528,39 @@
         <div class="container">
           <div class="calc-layout">
             <div class="panel panel-pad">
-              <div class="text-xs muted" style="font-weight:600;margin-bottom:10px">SIK KULLANILAN GÜZERGAHLAR</div>
+              <div class="flex-between" style="margin-bottom:10px">
+                <div class="text-xs muted" style="font-weight:600">SIK KULLANILAN GÜZERGAHLAR (${routes.length})</div>
+                ${isAdmin ? `
+                  <button type="button" class="btn btn-outline btn-sm" id="toggle-add-route-btn">
+                    ${I.icon("plus", 13)} ${showAddPresetInline ? "Formu Kapat" : "Güzergah Ekle"}
+                  </button>
+                ` : ""}
+              </div>
+
+              ${isAdmin && showAddPresetInline ? `
+                <form id="inline-add-route-form" class="panel-subtle form-stack mb-2" style="padding:14px;gap:10px">
+                  <div class="form-row-2">
+                    <div class="field"><label for="ir-from">Başlangıç</label><input id="ir-from" class="input" required placeholder="Örn: Gazi Caddesi" /></div>
+                    <div class="field"><label for="ir-to">Varış</label><input id="ir-to" class="input" required placeholder="Örn: Elazığ Havalimanı" /></div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field"><label for="ir-km">Mesafe (km)</label><input id="ir-km" type="number" min="1" max="500" value="10" required class="input mono" /></div>
+                    <div class="field"><label for="ir-wait">Tahmini Bekleme (dk)</label><input id="ir-wait" type="number" min="0" max="90" value="4" required class="input mono" /></div>
+                  </div>
+                  <div class="flex-row">
+                    <button type="submit" class="btn btn-primary btn-sm">Güzergahı Kaydet</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="cancel-add-route-btn">Vazgeç</button>
+                  </div>
+                </form>
+              ` : ""}
+
               <div class="preset-strip">
-                ${D.PRESET_ROUTES.map((r, idx) => `
-                  <button type="button" class="preset-pill" data-preset-idx="${idx}">${U.escapeHtml(r.label)} <span class="mono muted">(${r.km} km)</span></button>
-                `).join("")}
+                ${routes.length ? routes.map((r, idx) => `
+                  <span class="preset-pill-wrap">
+                    <button type="button" class="preset-pill" data-preset-idx="${idx}">${U.escapeHtml(r.label)} <span class="mono muted">(${r.km} km)</span></button>
+                    ${isAdmin ? `<button type="button" class="preset-del-btn" data-del-preset="${U.escapeHtml(r.id)}" title="Bu güzergahı sil" aria-label="Güzergahı sil">×</button>` : ""}
+                  </span>
+                `).join("") : `<span class="text-xs muted">Kayıtlı güzergah yok.</span>`}
               </div>
 
               <div class="divider"></div>
@@ -570,21 +590,6 @@
                   <div class="range-row">
                     <input id="calc-wait-range" type="range" min="0" max="90" step="1" value="${calcState.waitMin}" />
                     <span class="range-readout" id="calc-wait-val">${calcState.waitMin} dk</span>
-                  </div>
-                </div>
-
-                <div class="field">
-                  <label>Feribot &amp; Gezi Bekleme Seçenekleri (İsteğe Bağlı)</label>
-                  <div class="form-row-2">
-                    ${D.TOLL_OPTIONS.map((t) => `
-                      <label class="panel" style="padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:0.84rem">
-                        <span class="flex-row" style="gap:8px">
-                          <input type="checkbox" data-calc-toll="${t.id}" ${calcState.tolls.includes(t.id) ? "checked" : ""} />
-                          <span>${U.escapeHtml(t.label)}</span>
-                        </span>
-                        <span class="mono text-xs muted">+${t.price} ₺</span>
-                      </label>
-                    `).join("")}
                   </div>
                 </div>
               </div>
@@ -620,14 +625,56 @@
   }
 
   function bindCalculator(app) {
+    const routes = app.state.presetRoutes || [];
+
     document.querySelectorAll("[data-preset-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const p = D.PRESET_ROUTES[Number(btn.dataset.presetIdx)];
+        const p = routes[Number(btn.dataset.presetIdx)];
+        if (!p) return;
         calcState.from = p.from;
         calcState.to = p.to;
         calcState.km = p.km;
-        calcState.waitMin = p.waitMin;
-        calcState.tolls = p.tolls.slice();
+        calcState.waitMin = p.waitMin || 0;
+        app.render();
+      });
+    });
+
+    const toggleAddBtn = document.getElementById("toggle-add-route-btn");
+    if (toggleAddBtn) toggleAddBtn.addEventListener("click", () => { showAddPresetInline = !showAddPresetInline; app.render(); });
+    const cancelAddBtn = document.getElementById("cancel-add-route-btn");
+    if (cancelAddBtn) cancelAddBtn.addEventListener("click", () => { showAddPresetInline = false; app.render(); });
+
+    const inlineForm = document.getElementById("inline-add-route-form");
+    if (inlineForm) {
+      inlineForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const from = document.getElementById("ir-from").value.trim();
+        const to = document.getElementById("ir-to").value.trim();
+        const km = Math.max(1, Number(document.getElementById("ir-km").value) || 1);
+        const waitMin = Math.max(0, Number(document.getElementById("ir-wait").value) || 0);
+        app.state.presetRoutes = app.state.presetRoutes || [];
+        app.state.presetRoutes.push({
+          id: U.uid("rt"),
+          label: `${from} – ${to}`,
+          from,
+          to,
+          km,
+          waitMin
+        });
+        showAddPresetInline = false;
+        await app.persist();
+        app.toast("Yeni güzergah eklendi.", "success");
+        app.render();
+      });
+    }
+
+    document.querySelectorAll("[data-del-preset]").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.delPreset;
+        app.state.presetRoutes = (app.state.presetRoutes || []).filter((r) => r.id !== id);
+        await app.persist();
+        app.toast("Güzergah silindi.", "success");
         app.render();
       });
     });
@@ -664,15 +711,6 @@
     if (toEl) toEl.addEventListener("input", () => { calcState.to = toEl.value; syncMeter(); });
     if (kmEl) kmEl.addEventListener("input", () => { calcState.km = Number(kmEl.value); syncMeter(); });
     if (waitEl) waitEl.addEventListener("input", () => { calcState.waitMin = Number(waitEl.value); syncMeter(); });
-
-    document.querySelectorAll("[data-calc-toll]").forEach((chk) => {
-      chk.addEventListener("change", () => {
-        const id = chk.dataset.calcToll;
-        if (chk.checked && !calcState.tolls.includes(id)) calcState.tolls.push(id);
-        if (!chk.checked) calcState.tolls = calcState.tolls.filter((x) => x !== id);
-        syncMeter();
-      });
-    });
 
     bindBookBtn();
   }
@@ -1012,7 +1050,10 @@
             <h1>Doğrudan İletişim &amp; Rezervasyon</h1>
             <p>Erken saat havalimanı transferi veya planlı şehir içi yolculuklarınız için rezervasyon bırakabilirsiniz.</p>
           </div>
-          <a href="tel:+${U.escapeHtml(s.whatsapp)}" class="btn btn-primary btn-lg">${I.icon("phone", 16)} ${U.escapeHtml(s.phone)}</a>
+          <div class="flex-row">
+            <a href="tel:+${U.normalizeWhatsAppTR(s.phone)}" class="btn btn-primary btn-lg">${I.icon("phone", 16)} ${U.escapeHtml(s.phone)}</a>
+            <a href="${U.whatsappUrl(s.phone, "Merhaba, taksi için ulaşmak istiyorum.")}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg">${I.icon("whatsapp", 16)} WhatsApp'tan Ara</a>
+          </div>
         </div>
       </section>
 
@@ -1075,7 +1116,8 @@
                 ${I.trPlate(v.plate, true)}
               </div>
               <dl class="spec-list">
-                <div class="spec-row"><dt>Telefon</dt><dd class="mono"><a href="tel:+${U.escapeHtml(s.whatsapp)}">${U.escapeHtml(s.phone)}</a></dd></div>
+                <div class="spec-row"><dt>Telefon</dt><dd class="mono"><a href="tel:+${U.normalizeWhatsAppTR(s.phone)}">${U.escapeHtml(s.phone)}</a></dd></div>
+                <div class="spec-row"><dt>WhatsApp</dt><dd><a href="${U.whatsappUrl(s.phone, "Merhaba, taksi için yazıyorum.")}" target="_blank" rel="noopener noreferrer" style="color:#168049;font-weight:700">WhatsApp ile Ara / Yaz →</a></dd></div>
                 <div class="spec-row"><dt>E-Posta</dt><dd>${U.escapeHtml(s.email)}</dd></div>
                 <div class="spec-row"><dt>Durak</dt><dd>${U.escapeHtml(s.station)}</dd></div>
                 <div class="spec-row"><dt>Adres</dt><dd>${U.escapeHtml(s.address)}</dd></div>
