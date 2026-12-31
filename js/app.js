@@ -34,6 +34,7 @@
         this.state.siteSettings.tariffs = Object.assign({}, def.siteSettings.tariffs, (saved.siteSettings && saved.siteSettings.tariffs) || {});
         this.state.vehicle = Object.assign({}, def.vehicle, saved.vehicle || {});
         this.state.auth = Object.assign({}, def.auth, saved.auth || {});
+        if (!Array.isArray(saved.presetRoutes)) this.state.presetRoutes = def.presetRoutes;
       }
 
       this.restoreSession();
@@ -184,16 +185,24 @@
       setText("footer-brand-sub", brandSub);
       setText("footer-copyright", `© 2026 ${brandTitle}`);
 
+      const waNum = U.normalizeWhatsAppTR(s.phone);
+      const waHref = U.whatsappUrl(s.phone, `Merhaba, ${brandTitle} için ulaşmak istiyorum.`);
+
       const phoneEl = document.getElementById("topbar-phone");
       if (phoneEl) {
         const sp = phoneEl.querySelector("span");
         if (sp) sp.textContent = s.phone;
-        phoneEl.href = "tel:+" + (s.whatsapp || "905325552323");
+        phoneEl.href = "tel:+" + waNum;
       }
+
+      ["topbar-whatsapp", "footer-whatsapp-link", "floating-whatsapp-btn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = waHref;
+      });
 
       setText("footer-phone", s.phone);
       const fpl = document.getElementById("footer-phone-link");
-      if (fpl) fpl.href = "tel:+" + (s.whatsapp || "905325552323");
+      if (fpl) fpl.href = "tel:+" + waNum;
       setText("footer-email", s.email);
       setText("footer-plate", v.plate || s.plate);
       setText("footer-station-name", s.station);
