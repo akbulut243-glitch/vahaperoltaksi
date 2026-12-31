@@ -51,7 +51,7 @@
           <div>
             <span class="kicker">Topluluk &amp; Bilgi Paylaşımı</span>
             <h1>${U.escapeHtml(app.state.siteSettings.brandName)} Forum</h1>
-            <p>İstanbul trafiği, havalimanı çıkışları, araç bakım deneyimleri ve kayıp eşya duyuruları.</p>
+            <p>Elazığ yol durumu, havalimanı çıkışları, araç bakım deneyimleri, Harput gezi notları ve kayıp eşya duyuruları.</p>
           </div>
           <button type="button" class="btn btn-ink" id="toggle-new-topic-btn">${I.icon("plus", 15)} Yeni Konu Aç</button>
         </div>
@@ -175,7 +175,7 @@
           <div class="form-row-2">
             <div class="field">
               <label for="nt-tags">Etiketler (virgülle ayırın)</label>
-              <input id="nt-tags" class="input" placeholder="Trafik, Beşiktaş, İGA" />
+              <input id="nt-tags" class="input" placeholder="Elazığ, Çaydaçıra, EZS" />
             </div>
             <div class="field">
               <label for="nt-photos">Görsel ekle (isteğe bağlı)</label>
@@ -412,7 +412,7 @@
           authorName,
           authorRole: isStaff ? user.roleLabel : "Yolcu",
           pinned: false,
-          tags: tags.length ? tags : ["İstanbul"],
+          tags: tags.length ? tags : ["Elazığ"],
           photos,
           likes: 1,
           views: 1,
