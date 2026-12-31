@@ -11,7 +11,57 @@
   let uploadTarget = "gallery";
   let stagedUploads = [];
 
+  function renderLoginGate(app) {
+    const s = app.state.siteSettings;
+    return `
+      <section class="login-gate-wrap">
+        <div class="login-gate-card">
+          <div class="login-emblem">${I.icon("lock", 20)}</div>
+          <span class="kicker">Yönetici Oturumu</span>
+          <h1 style="font-size:1.65rem">${U.escapeHtml(s.brandName)} Paneli</h1>
+          <p class="text-sm muted mt-1 mb-2">Site başlığı, resim yükleme, yorum yanıtlama ve araç ayarları için kullanıcı adı ve şifrenizle giriş yapın.</p>
+
+          <form id="panel-login-form" class="form-stack" autocomplete="on">
+            <div class="login-error" id="panel-login-error" hidden></div>
+
+            <div class="field">
+              <label for="login-username">Kullanıcı Adı</label>
+              <input id="login-username" name="username" class="input" required autocomplete="username" placeholder="Kullanıcı adınız" />
+            </div>
+
+            <div class="field">
+              <label for="login-password">Şifre</label>
+              <div class="pw-wrap">
+                <input id="login-password" name="password" type="password" class="input" required autocomplete="current-password" placeholder="Şifreniz" />
+                <button type="button" class="pw-toggle" id="toggle-pw-vis" aria-label="Şifreyi göster veya gizle">${I.icon("eye", 16)}</button>
+              </div>
+            </div>
+
+            <label class="flex-row text-sm muted" style="cursor:pointer">
+              <input type="checkbox" id="login-remember" checked />
+              <span>Bu tarayıcıda oturumu açık tut</span>
+            </label>
+
+            <button type="submit" class="btn btn-ink btn-lg btn-block" id="login-submit-btn">
+              ${I.icon("lock", 15)} Panele Giriş Yap
+            </button>
+          </form>
+
+          <div class="divider"></div>
+          <div class="flex-between text-xs muted">
+            <span>Yalnızca site yöneticisi içindir</span>
+            <a href="#anasayfa" data-route="anasayfa" style="color:var(--ink);font-weight:600">← Ana sayfaya dön</a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function renderPanel(app) {
+    if (!app.isPanelAuthenticated()) {
+      return renderLoginGate(app);
+    }
+
     const tab = app.activePanelTab || "ozet";
     const st = app.state;
     const user = app.getCurrentUser();
@@ -45,7 +95,7 @@
           </div>
           <div class="flex-row">
             <button type="button" class="btn btn-primary btn-sm" data-panel-switch="medya">${I.icon("upload", 14)} Resim Yükle</button>
-            <button type="button" class="btn btn-outline btn-sm" data-action="open-auth">${I.icon("users", 14)} Hesap Değiştir</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="logout-panel">${I.icon("logOut", 14)} Çıkış Yap</button>
           </div>
         </div>
       </section>
@@ -70,6 +120,10 @@
                     ${t.badge ? `<span class="mono text-xs" style="opacity:0.85">${t.badge}</span>` : ""}
                   </button>
                 `).join("")}
+                <div class="divider" style="margin:6px 4px"></div>
+                <button type="button" class="studio-tab" style="color:var(--red)" data-action="logout-panel">
+                  <span class="studio-tab-left">${I.icon("logOut", 15)} Çıkış Yap</span>
+                </button>
               </nav>
             </aside>
 
@@ -615,6 +669,22 @@
         </div>
 
         <div class="panel panel-pad">
+          <h3 class="mb-2">Giriş Bilgilerini Değiştir</h3>
+          <p class="text-sm muted mb-2">Panel kullanıcı adınızı veya şifrenizi güncellemek için mevcut bilgilerinizi doğrulayın.</p>
+          <form id="panel-auth-change-form" class="form-stack">
+            <div class="form-row-2">
+              <div class="field"><label for="auth-cur-user">Mevcut Kullanıcı Adı</label><input id="auth-cur-user" class="input" required /></div>
+              <div class="field"><label for="auth-cur-pw">Mevcut Şifre</label><input id="auth-cur-pw" type="password" class="input" required /></div>
+            </div>
+            <div class="form-row-2">
+              <div class="field"><label for="auth-new-user">Yeni Kullanıcı Adı</label><input id="auth-new-user" class="input" required /></div>
+              <div class="field"><label for="auth-new-pw">Yeni Şifre</label><input id="auth-new-pw" type="password" class="input" required minlength="6" /></div>
+            </div>
+            <div><button type="submit" class="btn btn-ink btn-sm">${I.icon("key", 14)} Giriş Bilgilerini Güncelle</button></div>
+          </form>
+        </div>
+
+        <div class="panel panel-pad">
           <h3 class="mb-2">Veri Yedekleme</h3>
           <p class="text-sm muted mb-2">Tüm verilerinizi JSON dosyası olarak bilgisayarınıza yedekleyebilir veya yedeği geri yükleyebilirsiniz.</p>
           <div class="flex-row">
@@ -631,6 +701,45 @@
   }
 
   function bindPanel(app) {
+    if (!app.isPanelAuthenticated()) {
+      const pwInput = document.getElementById("login-password");
+      const togglePw = document.getElementById("toggle-pw-vis");
+      if (togglePw && pwInput) {
+        togglePw.addEventListener("click", () => {
+          const isHidden = pwInput.type === "password";
+          pwInput.type = isHidden ? "text" : "password";
+          togglePw.innerHTML = I.icon(isHidden ? "eyeOff" : "eye", 16);
+        });
+      }
+
+      const loginForm = document.getElementById("panel-login-form");
+      if (loginForm) {
+        const userField = document.getElementById("login-username");
+        if (userField) userField.focus();
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const errBox = document.getElementById("panel-login-error");
+          const username = document.getElementById("login-username").value.trim();
+          const password = document.getElementById("login-password").value;
+          const remember = document.getElementById("login-remember").checked;
+          if (errBox) errBox.hidden = true;
+
+          const res = await app.loginPanel(username, password, remember);
+          if (!res.ok) {
+            if (errBox) {
+              errBox.textContent = res.error;
+              errBox.hidden = false;
+            }
+            return;
+          }
+          app.toast("Giriş başarılı. Hoş geldiniz.", "success");
+          app.render();
+        });
+      }
+      return;
+    }
+
     document.querySelectorAll("[data-panel-switch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         app.activePanelTab = btn.dataset.panelSwitch;
@@ -958,6 +1067,25 @@
         await app.persist();
         app.toast("İletişim ve tarife bilgileri güncellendi.", "success");
         app.render();
+      });
+    }
+
+    const authChangeForm = document.getElementById("panel-auth-change-form");
+    if (authChangeForm) {
+      authChangeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await app.changePanelCredentials(
+          document.getElementById("auth-cur-user").value,
+          document.getElementById("auth-cur-pw").value,
+          document.getElementById("auth-new-user").value,
+          document.getElementById("auth-new-pw").value
+        );
+        if (!res.ok) {
+          app.toast(res.error, "error");
+          return;
+        }
+        authChangeForm.reset();
+        app.toast("Panel kullanıcı adı ve şifresi güncellendi.", "success");
       });
     }
 
